@@ -110,7 +110,7 @@
                     CAMPEONATO
                 </label>
 
-                <select id="select_campeonato">
+                <select id="select_campeonato" onchange="alterarCampeonato()">
                     <option value="">
                         Selecione um campeonato
                     </option>
@@ -158,13 +158,15 @@
 
                 <div class="navegacao-carrossel" id="carrossel_campeao" hidden>
 
-                    <button type="button" id="btn_campeao_anterior" aria-label="Campeão anterior">
+                    <button type="button" id="btn_campeao_anterior" aria-label="Campeão anterior"
+                        onclick="campeaoAnterior()">
                         &#10094;
                     </button>
 
                     <span id="contador_campeao"></span>
 
-                    <button type="button" id="btn_campeao_proximo" aria-label="Próximo campeão">
+                    <button type="button" id="btn_campeao_proximo" aria-label="Próximo campeão"
+                        onclick="campeaoProximo()">
                         &#10095;
                     </button>
 
@@ -211,16 +213,15 @@
                 </div>
 
                 <!-- NAVEGAÇÃO EM CASO DE EMPATE -->
-
                 <div class="navegacao-carrossel" id="carrossel_mvp" hidden>
 
-                    <button type="button" id="btn_mvp_anterior" aria-label="MVP anterior">
+                    <button type="button" id="btn_mvp_anterior" aria-label="MVP anterior" onclick="mvpAnterior()">
                         &#10094;
                     </button>
 
                     <span id="contador_mvp"></span>
 
-                    <button type="button" id="btn_mvp_proximo" aria-label="Próximo MVP">
+                    <button type="button" id="btn_mvp_proximo" aria-label="Próximo MVP" onclick="mvpProximo()">
                         &#10095;
                     </button>
 
@@ -576,6 +577,7 @@
 
     </footer>
 
+    <script src="../js/dashboard.js"></script>
 
 </body>
 
