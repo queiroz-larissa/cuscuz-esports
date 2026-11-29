@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cuscuz Esports | Painel do Líder</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" href="../assets/imgs/logo.png" type="image/png">
+
+    <!-- ESTILIZAÇÃO -->
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link rel="stylesheet" href="../css/painel.css">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body class="body-painel">
+
+    <div class="layout-painel">
+
+        <!-- MENU LATERAL -->
+
+        <aside class="sidebar-painel">
+
+            <!-- IDENTIDADE VISUAL -->
+            <div class="marca-painel">
+
+                <a href="../index.html">
+                    <img src="../assets/imgs/logo.png" alt="Cuscuz Esports">
+                </a>
+
+                <h2>PAINEL DO LÍDER</h2>
+
+            </div>
+
+            <!-- MENU ADMINISTRATIVO -->
+            <nav class="navegacao-painel" aria-label="Menu administrativo">
+
+                <span class="categoria-menu">GERENCIAMENTO</span>
+
+                <ul class="menu-painel">
+
+                    <li>
+                        <button type="button" class="item-menu ativo" onclick="exibirSecao('visao-geral')">
+
+                            <i class="fa-solid fa-table-columns"></i>
+                            <span>Visão geral</span>
+
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="item-menu" onclick="exibirSecao('jogadores')">
+
+                            <i class="fa-solid fa-users"></i>
+                            <span>Jogadores</span>
+
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="item-menu" onclick="exibirSecao('campeonatos')">
+
+                            <i class="fa-solid fa-trophy"></i>
+                            <span>Campeonatos</span>
+
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="item-menu" onclick="exibirSecao('slots')">
+
+                            <i class="fa-solid fa-people-group"></i>
+                            <span>Slots e equipes</span>
+
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="item-menu" onclick="exibirSecao('partidas')">
+
+                            <i class="fa-solid fa-gamepad"></i>
+                            <span>Partidas e resultados</span>
+
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="item-menu" onclick="exibirSecao('publicacao')">
+
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Publicação</span>
+
+                        </button>
+                    </li>
+
+                </ul>
+
+                <!-- ADMINISTRAÇÃO -->
+                <span class="categoria-menu">ADMINISTRAÇÃO</span>
+
+                <ul class="menu-painel">
+
+                    <li>
+                        <a href="../cadastro.html" class="item-menu">
+
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Cadastrar administrador</span>
+
+                        </a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+            <!-- PARTE INFERIOR DA SIDEBAR -->
+            <div class="rodape-sidebar">
+
+                <a href="./ranking.html" class="item-menu">
+
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Ver ranking público</span>
+
+                </a>
+
+                <button type="button" class="item-menu botao-sair" onclick="limparSessao()">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sair</span>
+
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+
+        <main class="conteudo-painel">
+
+            <!-- CABEÇALHO ADMINISTRATIVO -->
+            <header class="topbar-painel">
+
+                <div class="identificacao-painel">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    <span>Área administrativa</span>
+                </div>
+
+                <div class="usuario-painel">
+
+                    <div class="icone-usuario-painel">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="informacoes-usuario-painel">
+                        <span id="b_usuario">Administrador</span>
+                        <small>Líder Cuscuz Esports</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- SEÇÕES ADMINISTRATIVAS -->
+            <div class="secoes-painel">
+
+                <!-- VISÃO GERAL -->
+
+                <section class="secao-painel" id="visao-geral">
+
+                    <!-- TÍTULO DA SEÇÃO -->
+                    <div class="cabecalho-secao-painel">
+                        <h1>VISÃO GERAL</h1>
+                        <p>Gerenciamento dos campeonatos internos do Cuscuz Esports.</p>
+                    </div>
+
+                    <!-- KPIs ADMINISTRATIVOS -->
+                    <div class="indicadores-painel">
+
+                        <!-- KPI JOGADORES -->
+                        <article class="kpi-painel">
+
+                            <div class="titulo-kpi-painel">
+                                <i class="fa-solid fa-users" aria-hidden="true"></i>
+                                <h2>JOGADORES</h2>
+                            </div>
+
+                            <span class="valor-kpi-painel" id="total_jogadores">
+                                --
+                            </span>
+
+                            <p>Total de jogadores cadastrados</p>
+
+                        </article>
+
+                        <!-- KPI CAMPEONATOS -->
+                        <article class="kpi-painel">
+
+                            <div class="titulo-kpi-painel">
+                                <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                                <h2>CAMPEONATOS</h2>
+                            </div>
+
+                            <span class="valor-kpi-painel" id="total_campeonatos">
+                                --
+                            </span>
+
+                            <p>Total de campeonatos cadastrados</p>
+
+                        </article>
+
+                        <!-- KPI NÃO PUBLICADOS -->
+                        <article class="kpi-painel">
+
+                            <div class="titulo-kpi-painel">
+                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                                <h2>NÃO PUBLICADOS</h2>
+                            </div>
+
+                            <span class="valor-kpi-painel" id="total_nao_publicados">
+                                --
+                            </span>
+
+                            <p>Campeonatos aguardando publicação</p>
+
+                        </article>
+
+                    </div>
+
+                    <!-- CAMPEONATOS RECENTES -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+                            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                            <h2>CAMPEONATOS RECENTES</h2>
+                        </div>
+
+                        <div class="container-tabela-painel">
+
+                            <table class="tabela-painel">
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">CAMPEONATO</th>
+                                        <th scope="col">MODALIDADE</th>
+                                        <th scope="col">ENCERRAMENTO</th>
+                                        <th scope="col">STATUS</th>
+                                        <th scope="col">AÇÃO</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tbody_campeonatos_recentes">
+
+                                    <tr>
+                                        <td colspan="5" class="mensagem-tabela-painel">
+                                            Nenhum campeonato disponível.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- JOGADORES -->
+
+                <section class="secao-painel" id="jogadores" hidden>
+
+                    <!-- TÍTULO DA SEÇÃO -->
+                    <div class="cabecalho-secao-painel">
+                        <h1>JOGADORES</h1>
+                        <p>Cadastre e gerencie os jogadores da comunidade.</p>
+                    </div>
+
+                    <!-- FORMULÁRIO DE CADASTRO -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                            <h2 id="titulo_formulario_jogador">
+                                CADASTRAR JOGADOR
+                            </h2>
+                        </div>
+
+                        <div class="formulario-jogador">
+
+                            <!-- FOTOGRAFIA -->
+                            <div class="area-foto-jogador">
+
+                                <img id="preview_foto_jogador" class="preview-foto-jogador"
+                                    src="../assets/imgs/jogadores/avatar-padrao.png" alt="Fotografia do jogador">
+
+                                <button type="button" class="botao-secundario-painel"
+                                    onclick="document.getElementById('foto_jogador_input').click()">
+
+                                    <i class="fa-solid fa-upload" aria-hidden="true"></i>
+                                    Escolher foto
+
+                                </button>
+
+                                <input type="file" id="foto_jogador_input" accept=".jpg,.jpeg,.png,.webp"
+                                    onchange="visualizarFotoJogador()" hidden>
+
+                                <small>JPG, JPEG, PNG ou WEBP</small>
+                                <small>Tamanho máximo: 5 MB</small>
+
+                                <button type="button" class="botao-remover-foto" onclick="removerFotoJogador()"
+                                    id="btn_remover_foto" hidden>
+
+                                    Remover foto
+
+                                </button>
+
+                            </div>
+
+                            <!-- DADOS DO JOGADOR -->
+                            <div class="campos-jogador">
+
+                                <input type="hidden" id="id_jogador_input">
+
+                                <div class="campo-painel">
+
+                                    <label for="nome_jogador_input">
+                                        Nome completo
+                                    </label>
+
+                                    <input type="text" id="nome_jogador_input" placeholder="Digite o nome completo"
+                                        maxlength="100">
+
+                                </div>
+
+                                <div class="campo-painel">
+
+                                    <label for="nickname_jogador_input">
+                                        Nickname *
+                                    </label>
+
+                                    <input type="text" id="nickname_jogador_input" placeholder="Digite o nickname"
+                                        maxlength="20" required>
+
+                                </div>
+
+                                <div class="campo-painel">
+
+                                    <label for="pubg_id_input">
+                                        ID do PUBG Mobile
+                                    </label>
+
+                                    <input type="text" id="pubg_id_input" placeholder="Digite o ID do jogador"
+                                        maxlength="20">
+
+                                </div>
+
+                                <div class="mensagem-painel" id="mensagem_jogador" role="status" hidden>
+                                </div>
+
+                                <div class="acoes-formulario-painel">
+
+                                    <button type="button" class="botao-secundario-painel"
+                                        id="btn_cancelar_edicao_jogador" onclick="limparFormularioJogador()" hidden>
+
+                                        CANCELAR
+
+                                    </button>
+
+                                    <button type="button" class="botao-primario-painel" onclick="salvarJogador()">
+
+                                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+
+                                        <span id="texto_botao_jogador">
+                                            SALVAR JOGADOR
+                                        </span>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LISTA DE JOGADORES -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+                            <i class="fa-solid fa-users" aria-hidden="true"></i>
+                            <h2>JOGADORES CADASTRADOS</h2>
+                        </div>
+
+                        <!-- CAMPO DE PESQUISA -->
+                        <div class="pesquisa-painel">
+
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+
+                            <input type="search" id="pesquisa_jogador_input" aria-label="Pesquisar jogador por nickname"
+                                placeholder="Pesquisar por nickname..." oninput="filtrarJogadores()">
+
+                        </div>
+
+                        <!-- TABELA -->
+                        <div class="container-tabela-painel">
+
+                            <table class="tabela-painel">
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">FOTO</th>
+                                        <th scope="col">NICKNAME</th>
+                                        <th scope="col">NOME</th>
+                                        <th scope="col">PUBG ID</th>
+                                        <th scope="col">AÇÕES</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tbody_jogadores">
+
+                                    <tr>
+                                        <td colspan="5" class="mensagem-tabela-painel">
+
+                                            Nenhum jogador cadastrado.
+
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- CAMPEONATOS -->
+
+                <section class="secao-painel" id="campeonatos" hidden>
+
+                    <!-- TÍTULO DA SEÇÃO -->
+                    <div class="cabecalho-secao-painel">
+                        <h1>CAMPEONATOS</h1>
+                        <p>Cadastre e gerencie os campeonatos internos.</p>
+                    </div>
+
+                    <!-- FORMULÁRIO DE CAMPEONATO -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+                            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                            <h2 id="titulo_formulario_campeonato">
+                                CADASTRAR CAMPEONATO
+                            </h2>
+                        </div>
+
+                        <div class="formulario-painel">
+
+                            <input type="hidden" id="id_campeonato_input">
+
+                            <!-- NOME -->
+                            <div class="campo-painel">
+
+                                <label for="nome_campeonato_input">
+                                    Nome do campeonato *
+                                </label>
+
+                                <input type="text" id="nome_campeonato_input" placeholder="Ex.: Cuscuz Championship #1"
+                                    maxlength="100" required>
+
+                            </div>
+
+                            <!-- MODALIDADE -->
+                            <div class="campo-painel">
+
+                                <label for="modalidade_campeonato_input">
+                                    Modalidade *
+                                </label>
+
+                                <select id="modalidade_campeonato_input" required>
+
+                                    <option value="">Selecione a modalidade</option>
+                                    <option value="solo">Solo</option>
+                                    <option value="duo">Duo</option>
+                                    <option value="squad">Squad</option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- DATAS -->
+                            <div class="linha-formulario-painel">
+
+                                <div class="campo-painel">
+
+                                    <label for="data_inicio_input">
+                                        Data de início *
+                                    </label>
+
+                                    <input type="date" id="data_inicio_input" required>
+
+                                </div>
+
+                                <div class="campo-painel">
+
+                                    <label for="data_fim_input">
+                                        Data de encerramento
+                                    </label>
+
+                                    <input type="date" id="data_fim_input">
+
+                                </div>
+
+                            </div>
+
+                            <!-- MENSAGEM -->
+                            <div class="mensagem-painel" id="mensagem_campeonato" role="status" hidden>
+                            </div>
+
+                            <!-- BOTÕES -->
+                            <div class="acoes-formulario-painel">
+
+                                <button type="button" class="botao-secundario-painel"
+                                    id="btn_cancelar_edicao_campeonato" onclick="limparFormularioCampeonato()" hidden>
+
+                                    CANCELAR
+
+                                </button>
+
+                                <button type="button" class="botao-primario-painel" onclick="salvarCampeonato()">
+
+                                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+
+                                    <span id="texto_botao_campeonato">
+                                        SALVAR CAMPEONATO
+                                    </span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CONFIGURAÇÃO DA PONTUAÇÃO -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+
+                            <h2>PONTUAÇÃO POR POSIÇÃO</h2>
+
+                        </div>
+
+                        <p class="descricao-card-painel">
+                            Configure os pontos atribuídos a cada colocação
+                            nas partidas do campeonato.
+                        </p>
+
+                        <div class="formulario-painel">
+
+                            <!-- SELEÇÃO DO CAMPEONATO -->
+                            <div class="campo-painel">
+
+                                <label for="campeonato_pontuacao_select">
+                                    Campeonato
+                                </label>
+
+                                <select id="campeonato_pontuacao_select" onchange="carregarPontuacaoPosicao()">
+
+                                    <option value="">
+                                        Selecione um campeonato
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- TABELA DE PONTUAÇÃO -->
+                            <div class="container-tabela-painel">
+
+                                <table class="tabela-painel tabela-pontuacao">
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">POSIÇÃO</th>
+                                            <th scope="col">PONTOS (PP)</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="tbody_pontuacao_posicao">
+
+                                        <tr>
+                                            <td colspan="2" class="mensagem-tabela-painel">
+
+                                                Selecione um campeonato.
+
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            <div class="mensagem-painel" id="mensagem_pontuacao" role="status" hidden>
+                            </div>
+
+                            <div class="acoes-formulario-painel">
+
+                                <button type="button" class="botao-primario-painel" id="btn_salvar_pontuacao"
+                                    onclick="salvarPontuacaoPosicao()" disabled>
+
+                                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+
+                                    SALVAR PONTUAÇÃO
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LISTA DE CAMPEONATOS -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+
+                            <h2>CAMPEONATOS CADASTRADOS</h2>
+
+                        </div>
+
+                        <div class="container-tabela-painel">
+
+                            <table class="tabela-painel">
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">CAMPEONATO</th>
+                                        <th scope="col">MODALIDADE</th>
+                                        <th scope="col">INÍCIO</th>
+                                        <th scope="col">ENCERRAMENTO</th>
+                                        <th scope="col">STATUS</th>
+                                        <th scope="col">AÇÕES</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tbody_campeonatos">
+
+                                    <tr>
+                                        <td colspan="6" class="mensagem-tabela-painel">
+
+                                            Nenhum campeonato cadastrado.
+
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SLOTS E EQUIPES -->
+
+                <section class="secao-painel" id="slots" hidden>
+
+                    <!-- TÍTULO DA SEÇÃO -->
+                    <div class="cabecalho-secao-painel">
+                        <h1>SLOTS E EQUIPES</h1>
+                        <p>Organize as formações dos campeonatos internos.</p>
+                    </div>
+
+                    <!-- SELEÇÃO DO CAMPEONATO -->
+                    <div class="card-painel">
+
+                        <div class="campo-painel">
+
+                            <label for="campeonato_slots_select">
+                                Campeonato
+                            </label>
+
+                            <select id="campeonato_slots_select" onchange="carregarSlotsCampeonato()">
+
+                                <option value="">
+                                    Selecione um campeonato
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="informacao-modalidade-painel">
+
+                            <span>Modalidade:</span>
+
+                            <strong id="modalidade_slots">
+                                --
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FORMULÁRIO DE SLOT -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+
+                            <h2 id="titulo_formulario_slot">
+                                CADASTRAR SLOT
+                            </h2>
+
+                        </div>
+
+                        <div class="formulario-painel">
+
+                            <input type="hidden" id="id_slot_input">
+
+                            <!-- NÚMERO DO SLOT -->
+                            <div class="campo-painel">
+
+                                <label for="numero_slot_input">
+                                    Número do slot *
+                                </label>
+
+                                <input type="number" id="numero_slot_input" placeholder="Ex.: 2" min="2" step="1"
+                                    required>
+
+                            </div>
+
+                            <!-- SELEÇÃO DOS JOGADORES -->
+                            <div class="campos-integrantes-slot" id="campos_integrantes_slot">
+
+                                <p class="descricao-card-painel">
+                                    Selecione um campeonato para
+                                    definir os integrantes do slot.
+                                </p>
+
+                            </div>
+
+                            <!-- MENSAGEM -->
+                            <div class="mensagem-painel" id="mensagem_slot" role="status" hidden>
+                            </div>
+
+                            <!-- BOTÕES -->
+                            <div class="acoes-formulario-painel">
+
+                                <button type="button" class="botao-secundario-painel" id="btn_cancelar_edicao_slot"
+                                    onclick="limparFormularioSlot()" hidden>
+
+                                    CANCELAR
+
+                                </button>
+
+                                <button type="button" class="botao-primario-painel" id="btn_salvar_slot"
+                                    onclick="salvarSlot()" disabled>
+
+                                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+
+                                    <span id="texto_botao_slot">
+                                        SALVAR SLOT
+                                    </span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LISTA DE SLOTS -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-list" aria-hidden="true"></i>
+
+                            <h2>SLOTS CADASTRADOS</h2>
+
+                        </div>
+
+                        <div class="container-tabela-painel">
+
+                            <table class="tabela-painel">
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">SLOT</th>
+                                        <th scope="col">INTEGRANTES</th>
+                                        <th scope="col">AÇÕES</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tbody_slots">
+
+                                    <tr>
+                                        <td colspan="3" class="mensagem-tabela-painel">
+
+                                            Selecione um campeonato.
+
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- PARTIDAS E RESULTADOS -->
+
+                <section class="secao-painel" id="partidas" hidden>
+
+                    <!-- TÍTULO DA SEÇÃO -->
+                    <div class="cabecalho-secao-painel">
+                        <h1>PARTIDAS E RESULTADOS</h1>
+                        <p>Registre os resultados das quedas dos campeonatos.</p>
+                    </div>
+
+                    <!-- SELEÇÃO DO CAMPEONATO -->
+                    <div class="card-painel">
+
+                        <div class="campo-painel">
+
+                            <label for="campeonato_partidas_select">
+                                Campeonato
+                            </label>
+
+                            <select id="campeonato_partidas_select" onchange="carregarPartidasCampeonato()">
+
+                                <option value="">
+                                    Selecione um campeonato
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="informacao-modalidade-painel">
+
+                            <span>Modalidade:</span>
+                            <strong id="modalidade_partidas">--</strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FORMULÁRIO DE PARTIDA -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
+
+                            <h2 id="titulo_formulario_partida">
+                                CADASTRAR PARTIDA
+                            </h2>
+
+                        </div>
+
+                        <div class="formulario-painel">
+
+                            <input type="hidden" id="id_partida_input">
+
+                            <div class="linha-formulario-painel">
+
+                                <!-- NÚMERO DA PARTIDA -->
+                                <div class="campo-painel">
+
+                                    <label for="numero_partida_input">
+                                        Número da partida *
+                                    </label>
+
+                                    <input type="number" id="numero_partida_input" placeholder="Ex.: 1" min="1" step="1"
+                                        required>
+
+                                </div>
+
+                                <!-- MAPA -->
+                                <div class="campo-painel">
+
+                                    <label for="mapa_partida_input">
+                                        Mapa *
+                                    </label>
+
+                                    <select id="mapa_partida_input" required>
+
+                                        <option value="">Selecione o mapa</option>
+                                        <option value="Erangel">Erangel</option>
+                                        <option value="Sanhok">Sanhok</option>
+                                        <option value="Vikendi">Vikendi</option>
+                                        <option value="Nusa">Nusa</option>
+                                        <option value="Rondo">Rondo</option>
+                                        <option value="Karakin">Karakin</option>
+                                        <option value="Miramar">Miramar</option>
+                                        <option value="Livik">Livik</option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                            <!-- DATA E HORÁRIO -->
+                            <div class="campo-painel">
+
+                                <label for="data_hora_partida_input">
+                                    Data e horário *
+                                </label>
+
+                                <input type="datetime-local" id="data_hora_partida_input" required>
+
+                            </div>
+
+                            <!-- PA DOBRADO -->
+                            <div class="campo-checkbox-painel">
+
+                                <input type="checkbox" id="pa_dobrado_input">
+
+                                <label for="pa_dobrado_input">
+                                    Partida com PA dobrado (2x)
+                                </label>
+
+                            </div>
+
+                            <p class="descricao-card-painel">
+                                O multiplicador será aplicado somente aos
+                                pontos por abate, sem alterar o PP ou
+                                a quantidade real de abates.
+                            </p>
+
+                            <!-- MENSAGEM -->
+                            <div class="mensagem-painel" id="mensagem_partida" role="status" hidden>
+                            </div>
+
+                            <!-- BOTÕES -->
+                            <div class="acoes-formulario-painel">
+
+                                <button type="button" class="botao-secundario-painel" id="btn_cancelar_edicao_partida"
+                                    onclick="limparFormularioPartida()" hidden>
+
+                                    CANCELAR
+
+                                </button>
+
+                                <button type="button" class="botao-primario-painel" id="btn_salvar_partida"
+                                    onclick="salvarPartida()" disabled>
+
+                                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+
+                                    <span id="texto_botao_partida">
+                                        SALVAR PARTIDA
+                                    </span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LANÇAMENTO DOS RESULTADOS -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+
+                            <h2>LANÇAMENTO DE RESULTADOS</h2>
+
+                        </div>
+
+                        <div class="formulario-painel">
+
+                            <!-- SELEÇÃO DA PARTIDA -->
+                            <div class="campo-painel">
+
+                                <label for="partida_resultados_select">
+                                    Partida
+                                </label>
+
+                                <select id="partida_resultados_select" onchange="carregarResultadosPartida()">
+
+                                    <option value="">
+                                        Selecione uma partida
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- INFORMAÇÕES DA PARTIDA -->
+                            <div class="informacoes-partida-painel" id="informacoes_partida_resultados" hidden>
+                            </div>
+
+                            <p class="descricao-card-painel">
+                                Informe a colocação de cada slot,
+                                marque os jogadores que participaram
+                                e registre seus respectivos abates.
+                            </p>
+
+                            <!-- TABELA DE LANÇAMENTO -->
+                            <div class="container-tabela-painel">
+
+                                <table class="tabela-painel tabela-resultados">
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">SLOT</th>
+                                            <th scope="col">PARTICIPOU</th>
+                                            <th scope="col">POSIÇÃO</th>
+                                            <th scope="col">JOGADORES</th>
+                                            <th scope="col">ABATES</th>
+                                            <th scope="col">PA</th>
+                                            <th scope="col">PP</th>
+                                            <th scope="col">PT</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="tbody_resultados_partida">
+
+                                        <tr>
+                                            <td colspan="8" class="mensagem-tabela-painel">
+
+                                                Selecione uma partida.
+
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            <!-- MENSAGEM -->
+                            <div class="mensagem-painel" id="mensagem_resultados" role="status" hidden>
+                            </div>
+
+                            <!-- SALVAR RESULTADOS -->
+                            <div class="acoes-formulario-painel">
+
+                                <button type="button" class="botao-primario-painel" id="btn_salvar_resultados"
+                                    onclick="salvarResultadosPartida()" disabled>
+
+                                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+
+                                    SALVAR RESULTADOS
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LISTA DE PARTIDAS -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-list" aria-hidden="true"></i>
+
+                            <h2>PARTIDAS CADASTRADAS</h2>
+
+                        </div>
+
+                        <div class="container-tabela-painel">
+
+                            <table class="tabela-painel">
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">QUEDA</th>
+                                        <th scope="col">MAPA</th>
+                                        <th scope="col">DATA E HORÁRIO</th>
+                                        <th scope="col">PA</th>
+                                        <th scope="col">RESULTADOS</th>
+                                        <th scope="col">AÇÕES</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tbody_partidas">
+
+                                    <tr>
+                                        <td colspan="6" class="mensagem-tabela-painel">
+
+                                            Selecione um campeonato.
+
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- PUBLICAÇÃO -->
+
+                <section class="secao-painel" id="publicacao" hidden>
+
+                    <!-- TÍTULO DA SEÇÃO -->
+                    <div class="cabecalho-secao-painel">
+                        <h1>PUBLICAÇÃO</h1>
+                        <p>Confira e disponibilize os resultados dos campeonatos.</p>
+                    </div>
+
+                    <!-- SELEÇÃO DO CAMPEONATO -->
+                    <div class="card-painel">
+
+                        <div class="campo-painel">
+
+                            <label for="campeonato_publicacao_select">
+                                Campeonato
+                            </label>
+
+                            <select id="campeonato_publicacao_select" onchange="carregarPublicacao()">
+
+                                <option value="">
+                                    Selecione um campeonato
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="informacao-modalidade-painel">
+
+                            <span>Status atual:</span>
+
+                            <strong id="status_publicacao">
+                                --
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CONFERÊNCIA DOS REGISTROS -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+
+                            <h2>CONFERÊNCIA DOS REGISTROS</h2>
+
+                        </div>
+
+                        <div class="checklist-publicacao" id="checklist_publicacao">
+
+                            <p class="descricao-card-painel">
+                                Selecione um campeonato para verificar
+                                os registros necessários para publicação.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PRÉVIA DA DASHBOARD -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+
+                            <h2>PRÉVIA DA DASHBOARD</h2>
+
+                        </div>
+
+                        <p class="descricao-card-painel">
+                            Confira como os resultados serão apresentados
+                            na Dashboard pública.
+                        </p>
+
+                        <div id="previa_dashboard">
+
+                            <p class="mensagem-tabela-painel">
+                                Selecione um campeonato para visualizar
+                                os resultados.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CONFIRMAÇÃO DA PUBLICAÇÃO -->
+                    <div class="card-painel">
+
+                        <div class="titulo-card-painel">
+
+                            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+
+                            <h2>CONFIRMAÇÃO DA PUBLICAÇÃO</h2>
+
+                        </div>
+
+                        <div class="formulario-painel">
+
+                            <p class="descricao-card-painel">
+                                Após a publicação, os resultados estarão
+                                disponíveis para consulta no ranking público
+                                do Cuscuz Esports.
+                            </p>
+
+                            <!-- CONFIRMAÇÃO DO ADMINISTRADOR -->
+                            <div class="campo-checkbox-painel">
+
+                                <input type="checkbox" id="confirmacao_publicacao_input"
+                                    onchange="verificarConfirmacaoPublicacao()" disabled>
+
+                                <label for="confirmacao_publicacao_input">
+                                    Conferi os resultados e confirmo
+                                    que estão corretos.
+                                </label>
+
+                            </div>
+
+                            <!-- MENSAGEM -->
+                            <div class="mensagem-painel" id="mensagem_publicacao" role="status" hidden>
+                            </div>
+
+                            <!-- BOTÃO DE PUBLICAÇÃO -->
+                            <div class="acoes-formulario-painel">
+
+                                <button type="button" class="botao-primario-painel" id="btn_publicar_campeonato"
+                                    onclick="publicarCampeonato()" disabled>
+
+                                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+
+                                    PUBLICAR RESULTADOS
+
+                                </button>
+
+                            </div>
+
+                            <!-- ACESSO AO RANKING PÚBLICO -->
+                            <a href="./ranking.html" class="botao-secundario-painel" id="link_ranking_publicado" hidden>
+
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+
+                                VISUALIZAR RANKING PÚBLICO
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+            </div>
+
+        </main>
+
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="../js/sessao.js"></script>
+    <script src="../js/painel.js"></script>
+
+</body>
+
+</html>
