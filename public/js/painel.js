@@ -4614,6 +4614,698 @@ function salvarResultadosPartida() {
 }
 
 
+/* ==================================================
+   10. MOTOR DE CÁLCULO DA DASHBOARD
+   ================================================== */
+
+// Retorna a última partida do campeonato
+function obterUltimaPartida(idCampeonato) {
+
+    var ultimaPartida = null;
+
+    for (var i = 0; i < partidas.length; i++) {
+
+        var partida = partidas[i];
+
+        if (partida.id_campeonato === idCampeonato) {
+
+            if (
+                ultimaPartida === null ||
+                partida.numero_partida > ultimaPartida.numero_partida
+            ) {
+
+                ultimaPartida = partida;
+
+            }
+
+        }
+
+    }
+
+    return ultimaPartida;
+
+}
+
+
+// Retorna as participações vinculadas a um resultado
+function obterParticipacoesResultado(idResultado) {
+
+    var participacoes = [];
+
+    for (var i = 0; i < participacoesJogadores.length; i++) {
+
+        if (
+            participacoesJogadores[i].id_resultado === idResultado
+        ) {
+
+            participacoes.push(participacoesJogadores[i]);
+
+        }
+
+    }
+
+    return participacoes;
+
+}
+
+
+// Retorna um vínculo entre jogador e slot
+function obterVinculoJogador(idSlotJogador) {
+
+    for (var i = 0; i < slotsJogadores.length; i++) {
+
+        if (
+            slotsJogadores[i].id_slot_jogador === idSlotJogador
+        ) {
+
+            return slotsJogadores[i];
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Calcula os abates reais de um resultado
+function calcularAbatesResultado(idResultado) {
+
+    var participacoes = obterParticipacoesResultado(
+        idResultado
+    );
+
+    var totalAbates = 0;
+
+    for (var i = 0; i < participacoes.length; i++) {
+
+        totalAbates += participacoes[i].quantidade_abates;
+
+    }
+
+    return totalAbates;
+
+}
+
+
+// Retorna os jogadores que efetivamente participaram
+// de pelo menos uma partida pelo slot
+function obterJogadoresParticipantesSlot(idSlot) {
+
+    var participantes = [];
+
+    var idsParticipantes = [];
+
+    for (var i = 0; i < participacoesJogadores.length; i++) {
+
+        var participacao = participacoesJogadores[i];
+
+        if (participacao.id_slot_campeonato !== idSlot) {
+
+            continue;
+
+        }
+
+        var vinculo = obterVinculoJogador(
+            participacao.id_slot_jogador
+        );
+
+        if (vinculo === null) {
+
+            continue;
+
+        }
+
+        var jogador = obterJogador(vinculo.id_jogador);
+
+        if (
+            jogador !== null &&
+            !idsParticipantes.includes(jogador.id_jogador)
+        ) {
+
+            idsParticipantes.push(jogador.id_jogador);
+
+            participantes.push({
+
+                id_jogador: jogador.id_jogador,
+                nickname: jogador.nickname,
+                foto: obterFotoJogador(jogador.foto)
+
+            });
+
+        }
+
+    }
+
+    participantes.sort(function (a, b) {
+
+        return a.nickname.localeCompare(b.nickname, "pt-BR");
+
+    });
+
+    return participantes;
+
+}
+
+
+// Consolida os resultados de um slot no campeonato
+function calcularDesempenhoSlot(idSlot, idCampeonato) {
+
+    var ultimaPartida = obterUltimaPartida(idCampeonato);
+
+    var desempenho = {
+
+        id_slot_campeonato: idSlot,
+        jogadores: [],
+        partidas_disputadas: 0,
+        wwcd: 0,
+        abates_reais: 0,
+        pa: 0,
+        pp: 0,
+        pt: 0,
+        ultima_colocacao: null,
+        posicao: 0
+
+    };
+
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        var resultado = resultadosSlotPartida[i];
+
+        if (
+            resultado.id_slot_campeonato !== idSlot ||
+            resultado.id_campeonato !== idCampeonato
+        ) {
+
+            continue;
+
+        }
+
+        var partida = obterPartida(resultado.id_partida);
+
+        if (partida === null) {
+
+            continue;
+
+        }
+
+        var abates = calcularAbatesResultado(
+            resultado.id_resultado
+        );
+
+        var multiplicador = partida.pa_dobrado ? 2 : 1;
+
+        var pontosPosicao = obterPontosPosicao(
+            idCampeonato,
+            resultado.colocacao
+        );
+
+        // Não calcula classificação com PP indefinido
+        if (pontosPosicao === null) {
+
+            return null;
+
+        }
+
+        desempenho.partidas_disputadas++;
+
+        desempenho.abates_reais += abates;
+
+        desempenho.pa += abates * multiplicador;
+
+        desempenho.pp += pontosPosicao;
+
+        // Contabiliza as vitórias do slot
+        if (resultado.colocacao === 1) {
+
+            desempenho.wwcd++;
+
+        }
+
+        // Considera exclusivamente a última partida do campeonato
+        if (
+            ultimaPartida !== null &&
+            resultado.id_partida === ultimaPartida.id_partida
+        ) {
+
+            desempenho.ultima_colocacao = resultado.colocacao;
+
+        }
+
+    }
+
+    desempenho.pt = desempenho.pa + desempenho.pp;
+
+    desempenho.jogadores = obterJogadoresParticipantesSlot(
+        idSlot
+    );
+
+    return desempenho;
+
+}
+
+
+// Aplica os critérios de classificação e desempate
+function compararClassificacao(a, b) {
+
+    // Critério principal: maior PT
+    if (a.pt !== b.pt) {
+
+        return b.pt - a.pt;
+
+    }
+
+    // Primeiro desempate: maior WWCD
+    if (a.wwcd !== b.wwcd) {
+
+        return b.wwcd - a.wwcd;
+
+    }
+
+    // Segundo desempate: maior quantidade de abates reais
+    if (a.abates_reais !== b.abates_reais) {
+
+        return b.abates_reais - a.abates_reais;
+
+    }
+
+    // Terceiro desempate: última partida do campeonato
+    // Equipes ausentes ficam atrás das equipes presentes
+
+    if (
+        a.ultima_colocacao === null &&
+        b.ultima_colocacao !== null
+    ) {
+
+        return 1;
+
+    }
+
+    if (
+        a.ultima_colocacao !== null &&
+        b.ultima_colocacao === null
+    ) {
+
+        return -1;
+
+    }
+
+    if (
+        a.ultima_colocacao !== null &&
+        b.ultima_colocacao !== null &&
+        a.ultima_colocacao !== b.ultima_colocacao
+    ) {
+
+        return a.ultima_colocacao - b.ultima_colocacao;
+
+    }
+
+    // Empate absoluto
+    return 0;
+
+}
+
+
+// Atribui posições utilizando classificação densa
+function atribuirPosicoesClassificacao(classificacao) {
+
+    var posicaoAtual = 1;
+
+    for (var i = 0; i < classificacao.length; i++) {
+
+        if (i > 0) {
+
+            var comparacao = compararClassificacao(
+                classificacao[i - 1],
+                classificacao[i]
+            );
+
+            if (comparacao !== 0) {
+
+                posicaoAtual++;
+
+            }
+
+        }
+
+        classificacao[i].posicao = posicaoAtual;
+
+    }
+
+    return classificacao;
+
+}
+
+
+// Calcula a classificação geral do campeonato
+function calcularClassificacaoGeral(idCampeonato) {
+
+    var classificacao = [];
+
+    var slots = obterSlotsCampeonato(idCampeonato);
+
+    for (var i = 0; i < slots.length; i++) {
+
+        var desempenho = calcularDesempenhoSlot(
+            slots[i].id_slot_campeonato,
+            idCampeonato
+        );
+
+        if (desempenho === null) {
+
+            return [];
+
+        }
+
+        // Exclui slots que nunca participaram
+        if (desempenho.partidas_disputadas > 0) {
+
+            classificacao.push(desempenho);
+
+        }
+
+    }
+
+    classificacao.sort(compararClassificacao);
+
+    atribuirPosicoesClassificacao(classificacao);
+
+    return classificacao;
+
+}
+
+
+// Identifica os campeões do campeonato
+function obterCampeoes(classificacao) {
+
+    var campeoes = [];
+
+    for (var i = 0; i < classificacao.length; i++) {
+
+        if (classificacao[i].posicao === 1) {
+
+            campeoes.push({
+
+                id_slot_campeonato:
+                    classificacao[i].id_slot_campeonato,
+
+                jogadores:
+                    classificacao[i].jogadores,
+
+                pt:
+                    classificacao[i].pt
+
+            });
+
+        }
+
+    }
+
+    return campeoes;
+
+}
+
+
+// Consolida o desempenho individual para identificar MVPs
+function calcularMVPs(idCampeonato, classificacao) {
+
+    var desempenhoJogadores = [];
+
+    // Percorre os resultados do campeonato
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        var resultado = resultadosSlotPartida[i];
+
+        if (resultado.id_campeonato !== idCampeonato) {
+
+            continue;
+
+        }
+
+        var participacoes = obterParticipacoesResultado(
+            resultado.id_resultado
+        );
+
+        for (var j = 0; j < participacoes.length; j++) {
+
+            var participacao = participacoes[j];
+
+            var vinculo = obterVinculoJogador(
+                participacao.id_slot_jogador
+            );
+
+            if (vinculo === null) {
+
+                continue;
+
+            }
+
+            var jogador = obterJogador(vinculo.id_jogador);
+
+            if (jogador === null) {
+
+                continue;
+
+            }
+
+            var indiceJogador = -1;
+
+            // Verifica se o jogador já está no vetor
+            for (var k = 0; k < desempenhoJogadores.length; k++) {
+
+                if (
+                    desempenhoJogadores[k].id_jogador ===
+                    jogador.id_jogador
+                ) {
+
+                    indiceJogador = k;
+
+                    break;
+
+                }
+
+            }
+
+            if (indiceJogador === -1) {
+
+                var novoDesempenho = {
+
+                    id_jogador: jogador.id_jogador,
+
+                    id_slot_campeonato:
+                        vinculo.id_slot_campeonato,
+
+                    nickname: jogador.nickname,
+
+                    foto: obterFotoJogador(jogador.foto),
+
+                    abates_reais: participacao.quantidade_abates,
+
+                    pp_slot: 0
+
+                };
+
+                desempenhoJogadores.push(novoDesempenho);
+
+            } else {
+
+                desempenhoJogadores[indiceJogador].abates_reais +=
+                    participacao.quantidade_abates;
+
+            }
+
+        }
+
+    }
+
+    // Obtém o PP acumulado pelo slot de cada jogador
+    for (var i = 0; i < desempenhoJogadores.length; i++) {
+
+        var desempenho = desempenhoJogadores[i];
+
+        for (var j = 0; j < classificacao.length; j++) {
+
+            if (
+                classificacao[j].id_slot_campeonato ===
+                desempenho.id_slot_campeonato
+            ) {
+
+                desempenho.pp_slot = classificacao[j].pp;
+
+                break;
+
+            }
+
+        }
+
+    }
+
+    // Ordena pelos critérios de MVP
+    desempenhoJogadores.sort(function (a, b) {
+
+        if (a.abates_reais !== b.abates_reais) {
+
+            return b.abates_reais - a.abates_reais;
+
+        }
+
+        if (a.pp_slot !== b.pp_slot) {
+
+            return b.pp_slot - a.pp_slot;
+
+        }
+
+        return 0;
+
+    });
+
+    var mvps = [];
+
+    if (desempenhoJogadores.length === 0) {
+
+        return mvps;
+
+    }
+
+    var maiorQuantidadeAbates =
+        desempenhoJogadores[0].abates_reais;
+
+    var maiorPP =
+        desempenhoJogadores[0].pp_slot;
+
+    // Identifica MVP e possíveis co-MVPs
+    for (var i = 0; i < desempenhoJogadores.length; i++) {
+
+        var desempenho = desempenhoJogadores[i];
+
+        if (
+            desempenho.abates_reais === maiorQuantidadeAbates &&
+            desempenho.pp_slot === maiorPP
+        ) {
+
+            mvps.push({
+
+                id_jogador: desempenho.id_jogador,
+
+                nickname: desempenho.nickname,
+
+                foto: desempenho.foto,
+
+                abates_reais: desempenho.abates_reais
+
+            });
+
+        }
+
+    }
+
+    return mvps;
+
+}
+
+
+// Conta os jogadores distintos que participaram do campeonato
+function contarParticipantes(idCampeonato) {
+
+    var idsParticipantes = [];
+
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        var resultado = resultadosSlotPartida[i];
+
+        if (resultado.id_campeonato !== idCampeonato) {
+
+            continue;
+
+        }
+
+        var participacoes = obterParticipacoesResultado(
+            resultado.id_resultado
+        );
+
+        for (var j = 0; j < participacoes.length; j++) {
+
+            var vinculo = obterVinculoJogador(
+                participacoes[j].id_slot_jogador
+            );
+
+            if (
+                vinculo !== null &&
+                !idsParticipantes.includes(vinculo.id_jogador)
+            ) {
+
+                idsParticipantes.push(vinculo.id_jogador);
+
+            }
+
+        }
+
+    }
+
+    return idsParticipantes.length;
+
+}
+
+
+// Reúne todos os dados necessários para a Dashboard
+function obterDadosDashboard(idCampeonato) {
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (campeonato === null) {
+
+        return null;
+
+    }
+
+    if (!pontuacaoCampeonatoConfigurada(idCampeonato)) {
+
+        return null;
+
+    }
+
+    var classificacao = calcularClassificacaoGeral(
+        idCampeonato
+    );
+
+    var campeoes = obterCampeoes(classificacao);
+
+    var mvps = calcularMVPs(
+        idCampeonato,
+        classificacao
+    );
+
+    var participantes = contarParticipantes(idCampeonato);
+
+    var dadosDashboard = {
+
+        campeonato: {
+
+            id_campeonato: campeonato.id_campeonato,
+            nome: campeonato.nome,
+            modalidade: campeonato.modalidade,
+            data_inicio: campeonato.data_inicio,
+            data_fim: campeonato.data_fim,
+            publicado: campeonato.publicado
+
+        },
+
+        campeoes: campeoes,
+
+        mvps: mvps,
+
+        participantes: participantes,
+
+        classificacao: classificacao
+
+    };
+
+    return dadosDashboard;
+
+}
+
+
 
 
 
