@@ -413,19 +413,19 @@ function visualizarFotoJogador() {
 
     leitor.onerror = function () {
 
-    if (fotoJogadorSelecionada !== arquivo) {
-        return;
-    }
+        if (fotoJogadorSelecionada !== arquivo) {
+            return;
+        }
 
-    removerFotoJogador();
+        removerFotoJogador();
 
-    exibirMensagemPainel(
-        "mensagem_jogador",
-        "Não foi possível carregar a foto. Selecione novamente.",
-        "erro"
-    );
+        exibirMensagemPainel(
+            "mensagem_jogador",
+            "Não foi possível carregar a foto. Selecione novamente.",
+            "erro"
+        );
 
-};
+    };
 
     leitor.readAsDataURL(arquivo);
 
@@ -662,6 +662,10 @@ function salvarJogador() {
 
     // Atualiza a Visão Geral
     atualizarVisaoGeral();
+
+    carregarSlotsCampeonato();
+
+    atualizarDependenciasSlots();
 
     // Exibe a mensagem de sucesso
     exibirMensagemPainel(
@@ -972,6 +976,10 @@ function excluirJogador(idJogador) {
 
     // Atualiza os indicadores administrativos
     atualizarVisaoGeral();
+
+    carregarSlotsCampeonato();
+
+    atualizarDependenciasSlots();
 
     // Exibe a mensagem de sucesso
     exibirMensagemPainel(
@@ -1931,6 +1939,1010 @@ function salvarPontuacaoPosicao() {
     );
 
 }
+
+
+/* ==================================================
+   07. GERENCIAMENTO DE SLOTS E EQUIPES
+   ================================================== */
+
+// Retorna o campeonato pelo identificador
+function obterCampeonato(idCampeonato) {
+
+    for (var i = 0; i < campeonatos.length; i++) {
+
+        if (campeonatos[i].id_campeonato === idCampeonato) {
+
+            return campeonatos[i];
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Retorna o jogador pelo identificador
+function obterJogador(idJogador) {
+
+    for (var i = 0; i < jogadores.length; i++) {
+
+        if (jogadores[i].id_jogador === idJogador) {
+
+            return jogadores[i];
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Retorna a quantidade máxima de integrantes
+function obterLimiteIntegrantes(modalidade) {
+
+    if (modalidade === "solo") {
+        return 1;
+    }
+
+    if (modalidade === "duo") {
+        return 2;
+    }
+
+    if (modalidade === "squad") {
+        return 4;
+    }
+
+    return 0;
+
+}
+
+
+// Retorna os vínculos dos integrantes de um slot
+function obterIntegrantesSlot(idSlot) {
+
+    var integrantes = [];
+
+    for (var i = 0; i < slotsJogadores.length; i++) {
+
+        if (
+            slotsJogadores[i].id_slot_campeonato === idSlot
+        ) {
+
+            integrantes.push(slotsJogadores[i]);
+
+        }
+
+    }
+
+    return integrantes;
+
+}
+
+
+// Verifica se o jogador pertence a outro slot
+function jogadorVinculadoOutroSlot(
+    idJogador,
+    idCampeonato,
+    idSlotAtual
+) {
+
+    for (var i = 0; i < slotsJogadores.length; i++) {
+
+        var vinculo = slotsJogadores[i];
+
+        if (
+            vinculo.id_jogador === idJogador &&
+            vinculo.id_campeonato === idCampeonato &&
+            vinculo.id_slot_campeonato !== idSlotAtual
+        ) {
+
+            return true;
+
+        }
+
+    }
+
+    return false;
+
+}
+
+
+// Verifica se o slot possui resultados registrados
+function slotPossuiResultados(idSlot) {
+
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        if (
+            resultadosSlotPartida[i].id_slot_campeonato === idSlot
+        ) {
+
+            return true;
+
+        }
+
+    }
+
+    return false;
+
+}
+
+
+// Carrega os slots do campeonato selecionado
+function carregarSlotsCampeonato() {
+
+    limparFormularioSlot();
+
+    listarSlots();
+
+}
+
+
+// Gera os campos de seleção dos integrantes
+function gerarCamposIntegrantes(idSlot) {
+
+    var container = document.getElementById(
+        "campos_integrantes_slot"
+    );
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_slots_select").value
+    );
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    container.innerHTML = "";
+
+    if (campeonato === null) {
+
+        return;
+
+    }
+
+    var limite = obterLimiteIntegrantes(
+        campeonato.modalidade
+    );
+
+    var integrantesAtuais = obterIntegrantesSlot(idSlot);
+
+    var jogadoresOrdenados = jogadores.slice();
+
+    jogadoresOrdenados.sort(function (a, b) {
+
+        return a.nickname.localeCompare(b.nickname, "pt-BR");
+
+    });
+
+    var campos = `
+        <h3 class="titulo-integrantes-slot">
+            INTEGRANTES DO SLOT
+        </h3>
+
+        <div class="grade-integrantes-slot">
+    `;
+
+    for (var i = 0; i < limite; i++) {
+
+        var obrigatorio = i === 0 ? "required" : "";
+
+        var textoCampo = i === 0
+            ? "Jogador 1 *"
+            : "Jogador " + (i + 1) + " (opcional)";
+
+        var idSelecionado = 0;
+
+        if (integrantesAtuais[i]) {
+
+            idSelecionado = integrantesAtuais[i].id_jogador;
+
+        }
+
+        campos += `
+            <div class="campo-painel">
+
+                <label for="integrante_slot_${i + 1}">
+                    ${textoCampo}
+                </label>
+
+                <select
+                    id="integrante_slot_${i + 1}"
+                    ${obrigatorio}>
+
+                    <option value="">
+                        Selecione um jogador
+                    </option>
+        `;
+
+        for (var j = 0; j < jogadoresOrdenados.length; j++) {
+
+            var jogador = jogadoresOrdenados[j];
+
+            // Não oferece jogadores de outros slots
+            if (
+                jogadorVinculadoOutroSlot(
+                    jogador.id_jogador,
+                    idCampeonato,
+                    idSlot
+                )
+            ) {
+
+                continue;
+
+            }
+
+            var selecionado = "";
+
+            if (jogador.id_jogador === idSelecionado) {
+
+                selecionado = "selected";
+
+            }
+
+            campos += `
+                <option
+                    value="${jogador.id_jogador}"
+                    ${selecionado}>
+
+                    ${escaparHTML(jogador.nickname)}
+
+                </option>
+            `;
+
+        }
+
+        campos += `
+                </select>
+
+            </div>
+        `;
+
+    }
+
+    campos += `</div>`;
+
+    container.innerHTML = campos;
+
+}
+
+
+// Limpa e restaura o formulário de slots
+function limparFormularioSlot() {
+
+    ocultarMensagemPainel("mensagem_slot");
+
+    document.getElementById("id_slot_input").value = "";
+
+    document.getElementById("numero_slot_input").value = "";
+
+    document.getElementById("titulo_formulario_slot")
+        .textContent = "CADASTRAR SLOT";
+
+    document.getElementById("texto_botao_slot")
+        .textContent = "SALVAR SLOT";
+
+    document.getElementById("btn_cancelar_edicao_slot")
+        .hidden = true;
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_slots_select").value
+    );
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    var botaoSalvar = document.getElementById(
+        "btn_salvar_slot"
+    );
+
+    if (campeonato === null) {
+
+        document.getElementById("modalidade_slots")
+            .textContent = "--";
+
+        document.getElementById("campos_integrantes_slot")
+            .innerHTML = "";
+
+        botaoSalvar.disabled = true;
+
+        return;
+
+    }
+
+    document.getElementById("modalidade_slots")
+        .textContent = formatarModalidade(
+            campeonato.modalidade
+        );
+
+    botaoSalvar.disabled = false;
+
+    gerarCamposIntegrantes(0);
+
+}
+
+
+// Cadastra ou atualiza um slot
+function salvarSlot() {
+
+    ocultarMensagemPainel("mensagem_slot");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_slots_select").value
+    );
+
+    var idSlot = Number(
+        document.getElementById("id_slot_input").value
+    );
+
+    var numeroInformado = document.getElementById(
+        "numero_slot_input"
+    ).value;
+
+    var numeroSlot = Number(numeroInformado);
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (campeonato === null) {
+
+        exibirMensagemPainel(
+            "mensagem_slot",
+            "Selecione um campeonato.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Valida o número do slot
+    if (
+        numeroInformado.trim() === "" ||
+        !Number.isInteger(numeroSlot) ||
+        numeroSlot < 2 ||
+        numeroSlot > 2147483647
+    ) {
+
+        exibirMensagemPainel(
+            "mensagem_slot",
+            "Informe um número inteiro de slot a partir de 2.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Verifica a duplicidade do número
+    for (var i = 0; i < slotsCampeonato.length; i++) {
+
+        var slot = slotsCampeonato[i];
+
+        if (
+            slot.id_campeonato === idCampeonato &&
+            slot.numero_slot === numeroSlot &&
+            slot.id_slot_campeonato !== idSlot
+        ) {
+
+            exibirMensagemPainel(
+                "mensagem_slot",
+                "Este número de slot já está cadastrado neste campeonato.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+    }
+
+    var limite = obterLimiteIntegrantes(
+        campeonato.modalidade
+    );
+
+    var integrantesSelecionados = [];
+
+    // Valida os integrantes
+    for (var i = 1; i <= limite; i++) {
+
+        var idJogador = Number(
+            document.getElementById(
+                "integrante_slot_" + i
+            ).value
+        );
+
+        // O primeiro integrante é obrigatório
+        if (i === 1 && idJogador === 0) {
+
+            exibirMensagemPainel(
+                "mensagem_slot",
+                "Selecione pelo menos um jogador.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        // Ignora campos opcionais vazios
+        if (idJogador === 0) {
+
+            continue;
+
+        }
+
+        if (obterJogador(idJogador) === null) {
+
+            exibirMensagemPainel(
+                "mensagem_slot",
+                "Um dos jogadores selecionados não existe.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        // Impede jogadores repetidos no mesmo slot
+        if (integrantesSelecionados.includes(idJogador)) {
+
+            exibirMensagemPainel(
+                "mensagem_slot",
+                "Um jogador não pode ser selecionado mais de uma vez.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        // Impede jogadores em dois slots do campeonato
+        if (
+            jogadorVinculadoOutroSlot(
+                idJogador,
+                idCampeonato,
+                idSlot
+            )
+        ) {
+
+            exibirMensagemPainel(
+                "mensagem_slot",
+                "Um dos jogadores já pertence a outro slot deste campeonato.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        integrantesSelecionados.push(idJogador);
+
+    }
+
+    var slotEncontrado = null;
+
+    // Valida a edição
+    if (idSlot !== 0) {
+
+        for (var i = 0; i < slotsCampeonato.length; i++) {
+
+            if (
+                slotsCampeonato[i].id_slot_campeonato === idSlot &&
+                slotsCampeonato[i].id_campeonato === idCampeonato
+            ) {
+
+                slotEncontrado = slotsCampeonato[i];
+
+                break;
+
+            }
+
+        }
+
+        if (slotEncontrado === null) {
+
+            exibirMensagemPainel(
+                "mensagem_slot",
+                "Slot não encontrado.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        // Preserva os integrantes vinculados ao histórico
+        if (slotPossuiResultados(idSlot)) {
+
+            var integrantesAtuais = obterIntegrantesSlot(idSlot);
+
+            var alterouIntegrantes =
+                integrantesAtuais.length !==
+                integrantesSelecionados.length;
+
+            for (var i = 0; i < integrantesAtuais.length; i++) {
+
+                if (
+                    !integrantesSelecionados.includes(
+                        integrantesAtuais[i].id_jogador
+                    )
+                ) {
+
+                    alterouIntegrantes = true;
+
+                }
+
+            }
+
+            if (alterouIntegrantes === true) {
+
+                exibirMensagemPainel(
+                    "mensagem_slot",
+                    "Não é possível alterar os integrantes de um slot que possui resultados registrados.",
+                    "erro"
+                );
+
+                return;
+
+            }
+
+        }
+
+    }
+
+    // Confirma alterações em campeonatos publicados
+    if (campeonato.publicado === true) {
+
+        var confirmacao = confirm(
+            "Este campeonato já está publicado. Deseja continuar?"
+        );
+
+        if (confirmacao === false) {
+
+            return;
+
+        }
+
+    }
+
+    var mensagemSucesso = "";
+
+    // Cadastro de um novo slot
+    if (idSlot === 0) {
+
+        idSlot = proximoIdSlot;
+
+        var novoSlot = {
+
+            id_slot_campeonato: idSlot,
+            id_campeonato: idCampeonato,
+            numero_slot: numeroSlot
+
+        };
+
+        slotsCampeonato.push(novoSlot);
+
+        proximoIdSlot++;
+
+        mensagemSucesso = "Slot cadastrado com sucesso!";
+
+    } else {
+
+        slotEncontrado.numero_slot = numeroSlot;
+
+        mensagemSucesso = "Slot atualizado com sucesso!";
+
+    }
+
+    // Remove somente os vínculos que deixaram de existir
+    for (var i = slotsJogadores.length - 1; i >= 0; i--) {
+
+        var vinculo = slotsJogadores[i];
+
+        if (
+            vinculo.id_slot_campeonato === idSlot &&
+            !integrantesSelecionados.includes(vinculo.id_jogador)
+        ) {
+
+            slotsJogadores.splice(i, 1);
+
+        }
+
+    }
+
+    // Cadastra os novos vínculos e preserva os existentes
+    for (var i = 0; i < integrantesSelecionados.length; i++) {
+
+        var idJogador = integrantesSelecionados[i];
+
+        var vinculoExistente = false;
+
+        for (var j = 0; j < slotsJogadores.length; j++) {
+
+            if (
+                slotsJogadores[j].id_slot_campeonato === idSlot &&
+                slotsJogadores[j].id_jogador === idJogador
+            ) {
+
+                vinculoExistente = true;
+
+                break;
+
+            }
+
+        }
+
+        if (vinculoExistente === false) {
+
+            var novoVinculo = {
+
+                id_slot_jogador: proximoIdSlotJogador,
+                id_slot_campeonato: idSlot,
+                id_campeonato: idCampeonato,
+                id_jogador: idJogador
+
+            };
+
+            slotsJogadores.push(novoVinculo);
+
+            proximoIdSlotJogador++;
+
+        }
+
+    }
+
+    limparFormularioSlot();
+
+    listarSlots();
+
+    atualizarDependenciasSlots();
+
+    exibirMensagemPainel(
+        "mensagem_slot",
+        mensagemSucesso,
+        "sucesso"
+    );
+
+}
+
+
+// Lista os slots do campeonato selecionado
+function listarSlots() {
+
+    var tbody = document.getElementById("tbody_slots");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_slots_select").value
+    );
+
+    tbody.innerHTML = "";
+
+    if (idCampeonato === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="mensagem-tabela-painel">
+                    Selecione um campeonato.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    var slotsEncontrados = [];
+
+    for (var i = 0; i < slotsCampeonato.length; i++) {
+
+        if (
+            slotsCampeonato[i].id_campeonato === idCampeonato
+        ) {
+
+            slotsEncontrados.push(slotsCampeonato[i]);
+
+        }
+
+    }
+
+    if (slotsEncontrados.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="mensagem-tabela-painel">
+                    Nenhum slot cadastrado neste campeonato.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    // Ordena pelo número do slot
+    slotsEncontrados.sort(function (a, b) {
+
+        return a.numero_slot - b.numero_slot;
+
+    });
+
+    for (var i = 0; i < slotsEncontrados.length; i++) {
+
+        var slot = slotsEncontrados[i];
+
+        var integrantes = obterIntegrantesSlot(
+            slot.id_slot_campeonato
+        );
+
+        var listaIntegrantes = `
+            <ul class="lista-integrantes-slot">
+        `;
+
+        for (var j = 0; j < integrantes.length; j++) {
+
+            var jogador = obterJogador(
+                integrantes[j].id_jogador
+            );
+
+            if (jogador !== null) {
+
+                listaIntegrantes += `
+                    <li class="integrante-slot">
+
+                        <img
+                            src="${escaparHTML(obterFotoJogador(jogador.foto))}"
+                            alt="Foto de ${escaparHTML(jogador.nickname)}">
+
+                        <span>
+                            ${escaparHTML(jogador.nickname)}
+                        </span>
+
+                    </li>
+                `;
+
+            }
+
+        }
+
+        listaIntegrantes += `</ul>`;
+
+        tbody.innerHTML += `
+            <tr>
+
+                <td>
+                    <span class="numero-slot-tabela">
+                        ${slot.numero_slot}
+                    </span>
+                </td>
+
+                <td>
+                    ${listaIntegrantes}
+                </td>
+
+                <td>
+                    <div class="acoes-tabela-painel">
+
+                        <button
+                            type="button"
+                            class="botao-editar-painel"
+                            title="Editar slot"
+                            aria-label="Editar slot"
+                            onclick="editarSlot(${slot.id_slot_campeonato})">
+
+                            <i class="fa-solid fa-pen"></i>
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="botao-excluir-painel"
+                            title="Excluir slot"
+                            aria-label="Excluir slot"
+                            onclick="excluirSlot(${slot.id_slot_campeonato})">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                        </button>
+
+                    </div>
+                </td>
+
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// Carrega os dados do slot para edição
+function editarSlot(idSlot) {
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_slots_select").value
+    );
+
+    var slotEncontrado = null;
+
+    for (var i = 0; i < slotsCampeonato.length; i++) {
+
+        if (
+            slotsCampeonato[i].id_slot_campeonato === idSlot &&
+            slotsCampeonato[i].id_campeonato === idCampeonato
+        ) {
+
+            slotEncontrado = slotsCampeonato[i];
+
+            break;
+
+        }
+
+    }
+
+    if (slotEncontrado === null) {
+
+        exibirMensagemPainel(
+            "mensagem_slot",
+            "Slot não encontrado.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    limparFormularioSlot();
+
+    document.getElementById("id_slot_input").value =
+        slotEncontrado.id_slot_campeonato;
+
+    document.getElementById("numero_slot_input").value =
+        slotEncontrado.numero_slot;
+
+    document.getElementById("titulo_formulario_slot")
+        .textContent = "EDITAR SLOT";
+
+    document.getElementById("texto_botao_slot")
+        .textContent = "SALVAR ALTERAÇÕES";
+
+    document.getElementById("btn_cancelar_edicao_slot")
+        .hidden = false;
+
+    gerarCamposIntegrantes(idSlot);
+
+    document.getElementById("titulo_formulario_slot")
+        .scrollIntoView({ behavior: "smooth" });
+
+}
+
+
+// Exclui um slot e seus vínculos
+function excluirSlot(idSlot) {
+
+    ocultarMensagemPainel("mensagem_slot");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_slots_select").value
+    );
+
+    var indiceSlot = -1;
+
+    for (var i = 0; i < slotsCampeonato.length; i++) {
+
+        if (
+            slotsCampeonato[i].id_slot_campeonato === idSlot &&
+            slotsCampeonato[i].id_campeonato === idCampeonato
+        ) {
+
+            indiceSlot = i;
+
+            break;
+
+        }
+
+    }
+
+    if (indiceSlot === -1) {
+
+        exibirMensagemPainel(
+            "mensagem_slot",
+            "Slot não encontrado.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    if (slotPossuiResultados(idSlot)) {
+
+        exibirMensagemPainel(
+            "mensagem_slot",
+            "Não é possível excluir um slot que possui resultados registrados.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    var slot = slotsCampeonato[indiceSlot];
+
+    var campeonato = obterCampeonato(
+        slot.id_campeonato
+    );
+
+    var mensagemConfirmacao =
+        "Deseja excluir o slot " +
+        slot.numero_slot +
+        " e seus vínculos com os jogadores?";
+
+    if (
+        campeonato !== null &&
+        campeonato.publicado === true
+    ) {
+
+        mensagemConfirmacao =
+            "Este campeonato já está publicado. " +
+            mensagemConfirmacao;
+
+    }
+
+    var confirmacao = confirm(mensagemConfirmacao);
+
+    if (confirmacao === false) {
+
+        return;
+
+    }
+
+    // Remove os vínculos, não os jogadores
+    for (var i = slotsJogadores.length - 1; i >= 0; i--) {
+
+        if (
+            slotsJogadores[i].id_slot_campeonato === idSlot
+        ) {
+
+            slotsJogadores.splice(i, 1);
+
+        }
+
+    }
+
+    slotsCampeonato.splice(indiceSlot, 1);
+
+    limparFormularioSlot();
+
+    listarSlots();
+
+    atualizarDependenciasSlots();
+
+    exibirMensagemPainel(
+        "mensagem_slot",
+        "Slot excluído com sucesso!",
+        "sucesso"
+    );
+
+}
+
+
+// Atualiza os módulos dependentes dos slots
+function atualizarDependenciasSlots() {
+
+    if (typeof carregarResultadosPartida === "function") {
+
+        carregarResultadosPartida();
+
+    }
+
+    if (typeof carregarPublicacao === "function") {
+
+        carregarPublicacao();
+
+    }
+
+}
+
 
 
 
