@@ -983,6 +983,956 @@ function excluirJogador(idJogador) {
 }
 
 
+/* ==================================================
+   05. GERENCIAMENTO DE CAMPEONATOS
+   ================================================== */
+
+// Limpa e restaura o formulário
+function limparFormularioCampeonato() {
+
+    document.getElementById("id_campeonato_input").value = "";
+    document.getElementById("nome_campeonato_input").value = "";
+    document.getElementById("modalidade_campeonato_input").value = "";
+    document.getElementById("data_inicio_input").value = "";
+    document.getElementById("data_fim_input").value = "";
+
+    document.getElementById("texto_botao_campeonato").textContent =
+        "SALVAR CAMPEONATO";
+
+    document.getElementById("btn_cancelar_edicao_campeonato").hidden =
+        true;
+
+    ocultarMensagemPainel("mensagem_campeonato");
+
+}
+
+
+// Valida, cadastra e atualiza campeonatos
+function salvarCampeonato() {
+
+    ocultarMensagemPainel("mensagem_campeonato");
+
+    var idCampeonato = Number(
+        document.getElementById("id_campeonato_input").value
+    );
+
+    var nome = document.getElementById("nome_campeonato_input")
+        .value.trim();
+
+    var modalidade = document.getElementById(
+        "modalidade_campeonato_input"
+    ).value;
+
+    var dataInicio = document.getElementById("data_inicio_input").value;
+
+    var dataFim = document.getElementById("data_fim_input").value;
+
+    // Validação dos campos obrigatórios
+    if (nome === "" || modalidade === "" || dataInicio === "") {
+
+        exibirMensagemPainel(
+            "mensagem_campeonato",
+            "Preencha todos os campos obrigatórios.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    if (nome.length > 100) {
+
+        exibirMensagemPainel(
+            "mensagem_campeonato",
+            "O nome deve possuir no máximo 100 caracteres.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Validação da modalidade
+    if (
+        modalidade !== "solo" &&
+        modalidade !== "duo" &&
+        modalidade !== "squad"
+    ) {
+
+        exibirMensagemPainel(
+            "mensagem_campeonato",
+            "Selecione uma modalidade válida.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Validação das datas
+    if (dataFim !== "" && dataFim < dataInicio) {
+
+        exibirMensagemPainel(
+            "mensagem_campeonato",
+            "A data de encerramento não pode ser anterior à data de início.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    var mensagemSucesso = "";
+
+    // Cadastro de um novo campeonato
+    if (idCampeonato === 0) {
+
+        var novoCampeonato = {
+
+            id_campeonato: proximoIdCampeonato,
+            nome: nome,
+            modalidade: modalidade,
+            data_inicio: dataInicio,
+            data_fim: dataFim === "" ? null : dataFim,
+            publicado: false
+
+        };
+
+        campeonatos.push(novoCampeonato);
+
+        proximoIdCampeonato++;
+
+        mensagemSucesso = "Campeonato cadastrado com sucesso!";
+
+    } else {
+
+        // Localiza o campeonato em edição
+        var indiceCampeonato = -1;
+
+        for (var i = 0; i < campeonatos.length; i++) {
+
+            if (campeonatos[i].id_campeonato === idCampeonato) {
+
+                indiceCampeonato = i;
+                break;
+
+            }
+
+        }
+
+        if (indiceCampeonato === -1) {
+
+            exibirMensagemPainel(
+                "mensagem_campeonato",
+                "Campeonato não encontrado.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        var campeonato = campeonatos[indiceCampeonato];
+
+        // Impede a alteração da modalidade após cadastrar slots
+        if (campeonato.modalidade !== modalidade) {
+
+            for (var i = 0; i < slotsCampeonato.length; i++) {
+
+                if (
+                    slotsCampeonato[i].id_campeonato === idCampeonato
+                ) {
+
+                    exibirMensagemPainel(
+                        "mensagem_campeonato",
+                        "Não é possível alterar a modalidade de um campeonato que possui slots cadastrados.",
+                        "erro"
+                    );
+
+                    return;
+
+                }
+
+            }
+
+        }
+
+        // Valida as datas das partidas existentes
+        for (var i = 0; i < partidas.length; i++) {
+
+            if (partidas[i].id_campeonato === idCampeonato) {
+
+                var dataPartida = partidas[i].data_hora.substring(0, 10);
+
+                if (
+                    dataPartida < dataInicio ||
+                    (dataFim !== "" && dataPartida > dataFim)
+                ) {
+
+                    exibirMensagemPainel(
+                        "mensagem_campeonato",
+                        "As novas datas não podem deixar partidas cadastradas fora do período do campeonato.",
+                        "erro"
+                    );
+
+                    return;
+
+                }
+
+            }
+
+        }
+
+        // Protege os campeonatos publicados
+        if (campeonato.publicado === true) {
+
+            if (dataFim === "") {
+
+                exibirMensagemPainel(
+                    "mensagem_campeonato",
+                    "Um campeonato publicado deve possuir data de encerramento.",
+                    "erro"
+                );
+
+                return;
+
+            }
+
+            var hoje = new Date();
+
+            var dataAtual =
+                hoje.getFullYear() + "-" +
+                String(hoje.getMonth() + 1).padStart(2, "0") + "-" +
+                String(hoje.getDate()).padStart(2, "0");
+
+            if (dataFim > dataAtual) {
+
+                exibirMensagemPainel(
+                    "mensagem_campeonato",
+                    "Um campeonato publicado não pode possuir encerramento futuro.",
+                    "erro"
+                );
+
+                return;
+
+            }
+
+            var confirmacao = confirm(
+                "Este campeonato já está publicado. Deseja salvar as alterações?"
+            );
+
+            if (confirmacao === false) {
+                return;
+            }
+
+        }
+
+        // Atualiza os dados existentes
+        campeonato.nome = nome;
+        campeonato.modalidade = modalidade;
+        campeonato.data_inicio = dataInicio;
+        campeonato.data_fim = dataFim === "" ? null : dataFim;
+
+        mensagemSucesso = "Campeonato atualizado com sucesso!";
+
+    }
+
+    limparFormularioCampeonato();
+
+    listarCampeonatos();
+
+    atualizarSeletoresCampeonatos();
+
+    atualizarVisaoGeral();
+
+    exibirMensagemPainel(
+        "mensagem_campeonato",
+        mensagemSucesso,
+        "sucesso"
+    );
+
+}
+
+
+// Lista os campeonatos cadastrados
+function listarCampeonatos() {
+
+    var tbody = document.getElementById("tbody_campeonatos");
+
+    tbody.innerHTML = "";
+
+    if (campeonatos.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="mensagem-tabela-painel">
+                    Nenhum campeonato cadastrado.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    var campeonatosOrdenados = campeonatos.slice();
+
+    // Ordena do mais recente para o mais antigo
+    campeonatosOrdenados.sort(function (a, b) {
+
+        if (a.data_inicio < b.data_inicio) {
+            return 1;
+        }
+
+        if (a.data_inicio > b.data_inicio) {
+            return -1;
+        }
+
+        return b.id_campeonato - a.id_campeonato;
+
+    });
+
+    for (var i = 0; i < campeonatosOrdenados.length; i++) {
+
+        var campeonato = campeonatosOrdenados[i];
+
+        var textoStatus = "Não publicado";
+        var classeStatus = "nao-publicado";
+
+        if (campeonato.publicado === true) {
+
+            textoStatus = "Publicado";
+            classeStatus = "publicado";
+
+        }
+
+        tbody.innerHTML += `
+            <tr>
+
+                <td>${escaparHTML(campeonato.nome)}</td>
+
+                <td>${formatarModalidade(campeonato.modalidade)}</td>
+
+                <td>${formatarData(campeonato.data_inicio)}</td>
+
+                <td>${formatarData(campeonato.data_fim)}</td>
+
+                <td>
+                    <span class="status-painel ${classeStatus}">
+                        ${textoStatus}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="acoes-tabela-painel">
+
+                        <button
+                            type="button"
+                            class="botao-editar-painel"
+                            title="Editar campeonato"
+                            aria-label="Editar campeonato"
+                            onclick="editarCampeonato(${campeonato.id_campeonato})">
+
+                            <i class="fa-solid fa-pen"></i>
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="botao-excluir-painel"
+                            title="Excluir campeonato"
+                            aria-label="Excluir campeonato"
+                            onclick="excluirCampeonato(${campeonato.id_campeonato})">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                        </button>
+
+                    </div>
+                </td>
+
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// Carrega os dados para edição
+function editarCampeonato(idCampeonato) {
+
+    var campeonatoEncontrado = null;
+
+    for (var i = 0; i < campeonatos.length; i++) {
+
+        if (campeonatos[i].id_campeonato === idCampeonato) {
+
+            campeonatoEncontrado = campeonatos[i];
+            break;
+
+        }
+
+    }
+
+    if (campeonatoEncontrado === null) {
+
+        exibirMensagemPainel(
+            "mensagem_campeonato",
+            "Campeonato não encontrado.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    limparFormularioCampeonato();
+
+    document.getElementById("id_campeonato_input").value =
+        campeonatoEncontrado.id_campeonato;
+
+    document.getElementById("nome_campeonato_input").value =
+        campeonatoEncontrado.nome;
+
+    document.getElementById("modalidade_campeonato_input").value =
+        campeonatoEncontrado.modalidade;
+
+    document.getElementById("data_inicio_input").value =
+        campeonatoEncontrado.data_inicio;
+
+    document.getElementById("data_fim_input").value =
+        campeonatoEncontrado.data_fim || "";
+
+    document.getElementById("texto_botao_campeonato").textContent =
+        "SALVAR ALTERAÇÕES";
+
+    document.getElementById("btn_cancelar_edicao_campeonato").hidden =
+        false;
+
+    document.getElementById("nome_campeonato_input")
+        .scrollIntoView({ behavior: "smooth", block: "center" });
+
+}
+
+
+// Exclui um campeonato respeitando seus relacionamentos
+function excluirCampeonato(idCampeonato) {
+
+    ocultarMensagemPainel("mensagem_campeonato");
+
+    var indiceCampeonato = -1;
+
+    for (var i = 0; i < campeonatos.length; i++) {
+
+        if (campeonatos[i].id_campeonato === idCampeonato) {
+
+            indiceCampeonato = i;
+            break;
+
+        }
+
+    }
+
+    if (indiceCampeonato === -1) {
+
+        exibirMensagemPainel(
+            "mensagem_campeonato",
+            "Campeonato não encontrado.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Verifica se existem slots vinculados
+    for (var i = 0; i < slotsCampeonato.length; i++) {
+
+        if (slotsCampeonato[i].id_campeonato === idCampeonato) {
+
+            exibirMensagemPainel(
+                "mensagem_campeonato",
+                "Exclua os slots vinculados antes de excluir o campeonato.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+    }
+
+    // Verifica se existem partidas vinculadas
+    for (var i = 0; i < partidas.length; i++) {
+
+        if (partidas[i].id_campeonato === idCampeonato) {
+
+            exibirMensagemPainel(
+                "mensagem_campeonato",
+                "Exclua as partidas vinculadas antes de excluir o campeonato.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+    }
+
+    var campeonato = campeonatos[indiceCampeonato];
+
+    var confirmacao = confirm(
+        "Tem certeza de que deseja excluir o campeonato " +
+        campeonato.nome +
+        "? Sua tabela de pontuação também será excluída."
+    );
+
+    if (confirmacao === false) {
+        return;
+    }
+
+    // Remove a configuração de pontuação do campeonato
+    for (var i = pontuacoesPosicao.length - 1; i >= 0; i--) {
+
+        if (pontuacoesPosicao[i].id_campeonato === idCampeonato) {
+
+            pontuacoesPosicao.splice(i, 1);
+
+        }
+
+    }
+
+    // Remove o campeonato
+    campeonatos.splice(indiceCampeonato, 1);
+
+    var idEmEdicao = Number(
+        document.getElementById("id_campeonato_input").value
+    );
+
+    if (idEmEdicao === idCampeonato) {
+
+        limparFormularioCampeonato();
+
+    }
+
+    listarCampeonatos();
+
+    atualizarSeletoresCampeonatos();
+
+    atualizarVisaoGeral();
+
+    exibirMensagemPainel(
+        "mensagem_campeonato",
+        "Campeonato excluído com sucesso!",
+        "sucesso"
+    );
+
+}
+
+
+// Atualiza os seletores das seções administrativas
+function atualizarSeletoresCampeonatos() {
+
+    var idsSeletores = [
+
+        "campeonato_pontuacao_select",
+        "campeonato_slots_select",
+        "campeonato_partidas_select",
+        "campeonato_publicacao_select"
+
+    ];
+
+    for (var i = 0; i < idsSeletores.length; i++) {
+
+        var seletor = document.getElementById(idsSeletores[i]);
+
+        var valorAnterior = seletor.value;
+
+        seletor.innerHTML = `
+            <option value="">Selecione um campeonato</option>
+        `;
+
+        for (var j = 0; j < campeonatos.length; j++) {
+
+            var campeonato = campeonatos[j];
+
+            seletor.innerHTML += `
+                <option value="${campeonato.id_campeonato}">
+                    ${escaparHTML(campeonato.nome)}
+                    - ${formatarModalidade(campeonato.modalidade)}
+                </option>
+            `;
+
+        }
+
+        // Preserva a seleção anterior, caso ainda exista
+        seletor.value = valorAnterior;
+
+        if (seletor.selectedIndex === -1) {
+
+            seletor.value = "";
+
+        }
+
+        // Atualiza os componentes já implementados
+        if (
+            idsSeletores[i] === "campeonato_pontuacao_select" &&
+            typeof carregarPontuacaoPosicao === "function"
+        ) {
+            carregarPontuacaoPosicao();
+        }
+
+        if (
+            idsSeletores[i] === "campeonato_slots_select" &&
+            typeof carregarSlotsCampeonato === "function"
+        ) {
+            carregarSlotsCampeonato();
+        }
+
+        if (
+            idsSeletores[i] === "campeonato_partidas_select" &&
+            typeof carregarPartidasCampeonato === "function"
+        ) {
+            carregarPartidasCampeonato();
+        }
+
+        if (
+            idsSeletores[i] === "campeonato_publicacao_select" &&
+            typeof carregarPublicacao === "function"
+        ) {
+            carregarPublicacao();
+        }
+
+    }
+
+}
+
+
+/* ==================================================
+   06. PONTUAÇÃO POR POSIÇÃO
+   ================================================== */
+
+// Configuração padrão de PP
+var pontuacaoPadrao = [10, 6, 5, 4, 3, 2, 1, 1];
+
+
+// Consulta os pontos de uma determinada colocação
+function obterPontosPosicao(idCampeonato, colocacao) {
+
+    // A partir da nona posição, a pontuação é zero
+    if (colocacao >= 9) {
+
+        return 0;
+
+    }
+
+    for (var i = 0; i < pontuacoesPosicao.length; i++) {
+
+        var pontuacao = pontuacoesPosicao[i];
+
+        if (
+            pontuacao.id_campeonato === idCampeonato &&
+            pontuacao.colocacao === colocacao
+        ) {
+
+            return pontuacao.pontos;
+
+        }
+
+    }
+
+    // Indica que a pontuação ainda não foi configurada
+    return null;
+
+}
+
+
+// Carrega a tabela de pontuação do campeonato selecionado
+function carregarPontuacaoPosicao() {
+
+    ocultarMensagemPainel("mensagem_pontuacao");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_pontuacao_select").value
+    );
+
+    var tbody = document.getElementById("tbody_pontuacao_posicao");
+
+    var botaoSalvar = document.getElementById("btn_salvar_pontuacao");
+
+    tbody.innerHTML = "";
+
+    // Nenhum campeonato selecionado
+    if (idCampeonato === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="2" class="mensagem-tabela-painel">
+                    Selecione um campeonato para configurar a pontuação.
+                </td>
+            </tr>
+        `;
+
+        botaoSalvar.disabled = true;
+
+        return;
+
+    }
+
+    botaoSalvar.disabled = false;
+
+    // Gera as oito posições editáveis
+    for (var i = 0; i < pontuacaoPadrao.length; i++) {
+
+        var colocacao = i + 1;
+
+        var pontos = obterPontosPosicao(
+            idCampeonato,
+            colocacao
+        );
+
+        // Utiliza o padrão caso não exista configuração salva
+        if (pontos === null) {
+
+            pontos = pontuacaoPadrao[i];
+
+        }
+
+        tbody.innerHTML += `
+            <tr>
+
+                <td>${colocacao}º lugar</td>
+
+                <td>
+                    <input
+                        type="number"
+                        id="pp_posicao_${colocacao}"
+                        aria-label="Pontos da posição ${colocacao}"
+                        min="0"
+                        max="2147483647"
+                        step="1"
+                        value="${pontos}"
+                        required>
+                </td>
+
+            </tr>
+        `;
+
+    }
+
+    // Posições que não recebem pontos
+    tbody.innerHTML += `
+        <tr>
+
+            <td>9º lugar em diante</td>
+
+            <td>0</td>
+
+        </tr>
+    `;
+
+}
+
+
+// Valida e salva a configuração de pontuação
+function salvarPontuacaoPosicao() {
+
+    ocultarMensagemPainel("mensagem_pontuacao");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_pontuacao_select").value
+    );
+
+    if (idCampeonato === 0) {
+
+        exibirMensagemPainel(
+            "mensagem_pontuacao",
+            "Selecione um campeonato.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Localiza o campeonato
+    var campeonatoEncontrado = null;
+
+    for (var i = 0; i < campeonatos.length; i++) {
+
+        if (campeonatos[i].id_campeonato === idCampeonato) {
+
+            campeonatoEncontrado = campeonatos[i];
+
+            break;
+
+        }
+
+    }
+
+    if (campeonatoEncontrado === null) {
+
+        exibirMensagemPainel(
+            "mensagem_pontuacao",
+            "Campeonato não encontrado.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Armazena temporariamente os valores validados
+    var novosPontos = [];
+
+    for (var i = 1; i <= 8; i++) {
+
+        var valor = document.getElementById(
+            "pp_posicao_" + i
+        ).value;
+
+        var pontos = Number(valor);
+
+        if (
+            valor.trim() === "" ||
+            !Number.isInteger(pontos) ||
+            pontos < 0 ||
+            pontos > 2147483647
+        ) {
+
+            exibirMensagemPainel(
+                "mensagem_pontuacao",
+                "Informe uma pontuação inteira e válida para a posição " +
+                i + ".",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        novosPontos.push(pontos);
+
+    }
+
+    // Verifica se o campeonato já possui resultados
+    var possuiResultados = false;
+
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        if (
+            resultadosSlotPartida[i].id_campeonato === idCampeonato
+        ) {
+
+            possuiResultados = true;
+
+            break;
+
+        }
+
+    }
+
+    // Confirma alterações que afetam resultados existentes
+    if (campeonatoEncontrado.publicado === true) {
+
+        var confirmacao = confirm(
+            "Este campeonato já está publicado. Alterar a pontuação poderá modificar a classificação geral. Deseja continuar?"
+        );
+
+        if (confirmacao === false) {
+
+            return;
+
+        }
+
+    } else if (possuiResultados === true) {
+
+        var confirmacao = confirm(
+            "Este campeonato já possui resultados registrados. Alterar a pontuação poderá modificar a classificação geral. Deseja continuar?"
+        );
+
+        if (confirmacao === false) {
+
+            return;
+
+        }
+
+    }
+
+    // Cadastra ou atualiza cada posição
+    for (var i = 0; i < novosPontos.length; i++) {
+
+        var colocacao = i + 1;
+
+        var indicePontuacao = -1;
+
+        for (var j = 0; j < pontuacoesPosicao.length; j++) {
+
+            if (
+                pontuacoesPosicao[j].id_campeonato === idCampeonato &&
+                pontuacoesPosicao[j].colocacao === colocacao
+            ) {
+
+                indicePontuacao = j;
+
+                break;
+
+            }
+
+        }
+
+        // Cadastra uma nova configuração
+        if (indicePontuacao === -1) {
+
+            var novaPontuacao = {
+
+                id_pontuacao_posicao: proximoIdPontuacao,
+                id_campeonato: idCampeonato,
+                colocacao: colocacao,
+                pontos: novosPontos[i]
+
+            };
+
+            pontuacoesPosicao.push(novaPontuacao);
+
+            proximoIdPontuacao++;
+
+        } else {
+
+            // Atualiza a configuração existente
+            pontuacoesPosicao[indicePontuacao].pontos =
+                novosPontos[i];
+
+        }
+
+    }
+
+    carregarPontuacaoPosicao();
+
+    // Atualiza os resultados quando o módulo estiver disponível
+    if (typeof carregarResultadosPartida === "function") {
+
+        carregarResultadosPartida();
+
+    }
+
+    // Atualiza a prévia quando o módulo estiver disponível
+    if (typeof carregarPublicacao === "function") {
+
+        carregarPublicacao();
+
+    }
+
+    exibirMensagemPainel(
+        "mensagem_pontuacao",
+        "Pontuação por posição salva com sucesso!",
+        "sucesso"
+    );
+
+}
+
+
 
 
 
@@ -993,3 +1943,7 @@ function excluirJogador(idJogador) {
 atualizarVisaoGeral();
 
 listarJogadores();
+
+listarCampeonatos();
+
+atualizarSeletoresCampeonatos();
