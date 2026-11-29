@@ -2944,6 +2944,1675 @@ function atualizarDependenciasSlots() {
 }
 
 
+/* ==================================================
+   08. GERENCIAMENTO DE PARTIDAS
+   ================================================== */
+
+var mapasPermitidos = [
+    "Erangel",
+    "Sanhok",
+    "Vikendi",
+    "Nusa",
+    "Rondo",
+    "Karakin",
+    "Miramar",
+    "Livik"
+];
+
+
+// Retorna uma partida pelo identificador
+function obterPartida(idPartida) {
+
+    for (var i = 0; i < partidas.length; i++) {
+
+        if (partidas[i].id_partida === idPartida) {
+
+            return partidas[i];
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Verifica se uma partida possui resultados
+function partidaPossuiResultados(idPartida) {
+
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        if (resultadosSlotPartida[i].id_partida === idPartida) {
+
+            return true;
+
+        }
+
+    }
+
+    return false;
+
+}
+
+
+// Carrega as partidas do campeonato selecionado
+function carregarPartidasCampeonato() {
+
+    limparFormularioPartida();
+
+    listarPartidas();
+
+    atualizarSeletorPartidas();
+
+}
+
+
+// Limpa e restaura o formulário
+function limparFormularioPartida() {
+
+    ocultarMensagemPainel("mensagem_partida");
+
+    document.getElementById("id_partida_input").value = "";
+
+    document.getElementById("numero_partida_input").value = "";
+
+    document.getElementById("mapa_partida_input").value = "";
+
+    document.getElementById("data_hora_partida_input").value = "";
+
+    document.getElementById("pa_dobrado_input").checked = false;
+
+    document.getElementById("titulo_formulario_partida")
+        .textContent = "CADASTRAR PARTIDA";
+
+    document.getElementById("texto_botao_partida")
+        .textContent = "SALVAR PARTIDA";
+
+    document.getElementById("btn_cancelar_edicao_partida")
+        .hidden = true;
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (campeonato === null) {
+
+        document.getElementById("modalidade_partidas")
+            .textContent = "--";
+
+        document.getElementById("btn_salvar_partida")
+            .disabled = true;
+
+        return;
+
+    }
+
+    document.getElementById("modalidade_partidas")
+        .textContent = formatarModalidade(campeonato.modalidade);
+
+    document.getElementById("btn_salvar_partida")
+        .disabled = false;
+
+}
+
+
+// Cadastra ou atualiza uma partida
+function salvarPartida() {
+
+    ocultarMensagemPainel("mensagem_partida");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    var idPartida = Number(
+        document.getElementById("id_partida_input").value
+    );
+
+    var numeroInformado = document.getElementById(
+        "numero_partida_input"
+    ).value;
+
+    var numeroPartida = Number(numeroInformado);
+
+    var mapa = document.getElementById("mapa_partida_input").value;
+
+    var dataHora = document.getElementById(
+        "data_hora_partida_input"
+    ).value;
+
+    var paDobrado = document.getElementById(
+        "pa_dobrado_input"
+    ).checked;
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (campeonato === null) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "Selecione um campeonato.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Valida o número da partida
+    if (
+        numeroInformado.trim() === "" ||
+        !Number.isInteger(numeroPartida) ||
+        numeroPartida < 1 ||
+        numeroPartida > 2147483647
+    ) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "Informe um número inteiro de partida a partir de 1.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Valida o mapa
+    if (!mapasPermitidos.includes(mapa)) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "Selecione um mapa válido.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Valida a data e o horário
+    if (
+        dataHora === "" ||
+        Number.isNaN(new Date(dataHora).getTime())
+    ) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "Informe a data e o horário da partida.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    var dataPartida = dataHora.substring(0, 10);
+
+    if (
+        dataPartida < campeonato.data_inicio ||
+        (
+            campeonato.data_fim !== null &&
+            dataPartida > campeonato.data_fim
+        )
+    ) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "A partida deve ocorrer dentro do período do campeonato.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Verifica duplicidade do número da partida
+    for (var i = 0; i < partidas.length; i++) {
+
+        var partida = partidas[i];
+
+        if (
+            partida.id_campeonato === idCampeonato &&
+            partida.numero_partida === numeroPartida &&
+            partida.id_partida !== idPartida
+        ) {
+
+            exibirMensagemPainel(
+                "mensagem_partida",
+                "Este número de partida já está cadastrado.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+    }
+
+    var partidaEncontrada = null;
+
+    if (idPartida !== 0) {
+
+        partidaEncontrada = obterPartida(idPartida);
+
+        if (
+            partidaEncontrada === null ||
+            partidaEncontrada.id_campeonato !== idCampeonato
+        ) {
+
+            exibirMensagemPainel(
+                "mensagem_partida",
+                "Partida não encontrada.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+    }
+
+    // Impede uma nova partida sem resultados em campeonato publicado
+    if (campeonato.publicado === true && idPartida === 0) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "Não é possível adicionar uma nova partida a um campeonato publicado.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Confirma alterações que afetam resultados
+    if (
+        campeonato.publicado === true ||
+        partidaPossuiResultados(idPartida)
+    ) {
+
+        var confirmacao = confirm(
+            "Esta alteração poderá modificar a classificação geral. Deseja continuar?"
+        );
+
+        if (confirmacao === false) {
+
+            return;
+
+        }
+
+    }
+
+    var mensagemSucesso = "";
+
+    if (idPartida === 0) {
+
+        var novaPartida = {
+
+            id_partida: proximoIdPartida,
+            id_campeonato: idCampeonato,
+            numero_partida: numeroPartida,
+            mapa: mapa,
+            data_hora: dataHora,
+            pa_dobrado: paDobrado
+
+        };
+
+        partidas.push(novaPartida);
+
+        proximoIdPartida++;
+
+        mensagemSucesso = "Partida cadastrada com sucesso!";
+
+    } else {
+
+        partidaEncontrada.numero_partida = numeroPartida;
+
+        partidaEncontrada.mapa = mapa;
+
+        partidaEncontrada.data_hora = dataHora;
+
+        partidaEncontrada.pa_dobrado = paDobrado;
+
+        mensagemSucesso = "Partida atualizada com sucesso!";
+
+    }
+
+    limparFormularioPartida();
+
+    listarPartidas();
+
+    atualizarSeletorPartidas();
+
+    atualizarDependenciasPartidas();
+
+    exibirMensagemPainel(
+        "mensagem_partida",
+        mensagemSucesso,
+        "sucesso"
+    );
+
+}
+
+
+// Lista as partidas do campeonato selecionado
+function listarPartidas() {
+
+    var tbody = document.getElementById("tbody_partidas");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    tbody.innerHTML = "";
+
+    if (idCampeonato === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="mensagem-tabela-painel">
+                    Selecione um campeonato.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    var partidasEncontradas = [];
+
+    for (var i = 0; i < partidas.length; i++) {
+
+        if (partidas[i].id_campeonato === idCampeonato) {
+
+            partidasEncontradas.push(partidas[i]);
+
+        }
+
+    }
+
+    if (partidasEncontradas.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="mensagem-tabela-painel">
+                    Nenhuma partida cadastrada.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    partidasEncontradas.sort(function (a, b) {
+
+        return a.numero_partida - b.numero_partida;
+
+    });
+
+    for (var i = 0; i < partidasEncontradas.length; i++) {
+
+        var partida = partidasEncontradas[i];
+
+        var textoPA = partida.pa_dobrado ? "Dobrado" : "Normal";
+
+        var classePA = partida.pa_dobrado ? "dobrado" : "normal";
+
+        var possuiResultados = partidaPossuiResultados(
+            partida.id_partida
+        );
+
+        var textoResultado = possuiResultados
+            ? "Registrados"
+            : "Pendente";
+
+        var classeResultado = possuiResultados
+            ? "registrado"
+            : "pendente";
+
+        tbody.innerHTML += `
+            <tr>
+
+                <td>Queda ${partida.numero_partida}</td>
+
+                <td>${escaparHTML(partida.mapa)}</td>
+
+                <td>${formatarDataHora(partida.data_hora)}</td>
+
+                <td>
+                    <span class="status-painel ${classePA}">
+                        ${textoPA}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="status-painel ${classeResultado}">
+                        ${textoResultado}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="acoes-tabela-painel">
+
+                        <button
+                            type="button"
+                            class="botao-editar-painel"
+                            title="Editar partida"
+                            aria-label="Editar partida"
+                            onclick="editarPartida(${partida.id_partida})">
+
+                            <i class="fa-solid fa-pen"></i>
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="botao-excluir-painel"
+                            title="Excluir partida"
+                            aria-label="Excluir partida"
+                            onclick="excluirPartida(${partida.id_partida})">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                        </button>
+
+                    </div>
+                </td>
+
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// Carrega uma partida para edição
+function editarPartida(idPartida) {
+
+    var partida = obterPartida(idPartida);
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    if (
+        partida === null ||
+        partida.id_campeonato !== idCampeonato
+    ) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "Partida não encontrada.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    limparFormularioPartida();
+
+    document.getElementById("id_partida_input").value =
+        partida.id_partida;
+
+    document.getElementById("numero_partida_input").value =
+        partida.numero_partida;
+
+    document.getElementById("mapa_partida_input").value =
+        partida.mapa;
+
+    document.getElementById("data_hora_partida_input").value =
+        partida.data_hora.replace(" ", "T").substring(0, 16);
+
+    document.getElementById("pa_dobrado_input").checked =
+        partida.pa_dobrado;
+
+    document.getElementById("titulo_formulario_partida")
+        .textContent = "EDITAR PARTIDA";
+
+    document.getElementById("texto_botao_partida")
+        .textContent = "SALVAR ALTERAÇÕES";
+
+    document.getElementById("btn_cancelar_edicao_partida")
+        .hidden = false;
+
+    document.getElementById("titulo_formulario_partida")
+        .scrollIntoView({ behavior: "smooth" });
+
+}
+
+
+// Remove os resultados e participações de uma partida
+function removerResultadosPartida(idPartida) {
+
+    for (var i = resultadosSlotPartida.length - 1; i >= 0; i--) {
+
+        var resultado = resultadosSlotPartida[i];
+
+        if (resultado.id_partida === idPartida) {
+
+            // Remove primeiro as participações vinculadas
+            for (
+                var j = participacoesJogadores.length - 1;
+                j >= 0;
+                j--
+            ) {
+
+                if (
+                    participacoesJogadores[j].id_resultado ===
+                    resultado.id_resultado
+                ) {
+
+                    participacoesJogadores.splice(j, 1);
+
+                }
+
+            }
+
+            // Depois remove o resultado do slot
+            resultadosSlotPartida.splice(i, 1);
+
+        }
+
+    }
+
+}
+
+
+// Exclui uma partida e seus resultados
+function excluirPartida(idPartida) {
+
+    ocultarMensagemPainel("mensagem_partida");
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    var indicePartida = -1;
+
+    for (var i = 0; i < partidas.length; i++) {
+
+        if (
+            partidas[i].id_partida === idPartida &&
+            partidas[i].id_campeonato === idCampeonato
+        ) {
+
+            indicePartida = i;
+
+            break;
+
+        }
+
+    }
+
+    if (indicePartida === -1) {
+
+        exibirMensagemPainel(
+            "mensagem_partida",
+            "Partida não encontrada.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    var partida = partidas[indicePartida];
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    // Preserva pelo menos uma partida com resultados publicados
+    if (
+        campeonato.publicado === true &&
+        partidaPossuiResultados(idPartida)
+    ) {
+
+        var outrasPartidasComResultados = 0;
+
+        for (var i = 0; i < partidas.length; i++) {
+
+            if (
+                partidas[i].id_campeonato === idCampeonato &&
+                partidas[i].id_partida !== idPartida &&
+                partidaPossuiResultados(partidas[i].id_partida)
+            ) {
+
+                outrasPartidasComResultados++;
+
+            }
+
+        }
+
+        if (outrasPartidasComResultados === 0) {
+
+            exibirMensagemPainel(
+                "mensagem_partida",
+                "Não é possível excluir a última partida com resultados de um campeonato publicado.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+    }
+
+    var mensagemConfirmacao =
+        "Deseja excluir a queda " +
+        partida.numero_partida +
+        "? Todos os resultados e participações desta partida serão excluídos.";
+
+    if (campeonato.publicado === true) {
+
+        mensagemConfirmacao =
+            "Este campeonato já está publicado. " +
+            mensagemConfirmacao;
+
+    }
+
+    if (confirm(mensagemConfirmacao) === false) {
+
+        return;
+
+    }
+
+    removerResultadosPartida(idPartida);
+
+    partidas.splice(indicePartida, 1);
+
+    limparFormularioPartida();
+
+    listarPartidas();
+
+    atualizarSeletorPartidas();
+
+    atualizarDependenciasPartidas();
+
+    exibirMensagemPainel(
+        "mensagem_partida",
+        "Partida excluída com sucesso!",
+        "sucesso"
+    );
+
+}
+
+
+// Atualiza o seletor de partidas para lançamento de resultados
+function atualizarSeletorPartidas() {
+
+    var seletor = document.getElementById(
+        "partida_resultados_select"
+    );
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    var valorAnterior = seletor.value;
+
+    seletor.innerHTML = `
+        <option value="">Selecione uma partida</option>
+    `;
+
+    var partidasEncontradas = [];
+
+    for (var i = 0; i < partidas.length; i++) {
+
+        if (partidas[i].id_campeonato === idCampeonato) {
+
+            partidasEncontradas.push(partidas[i]);
+
+        }
+
+    }
+
+    partidasEncontradas.sort(function (a, b) {
+
+        return a.numero_partida - b.numero_partida;
+
+    });
+
+    for (var i = 0; i < partidasEncontradas.length; i++) {
+
+        var partida = partidasEncontradas[i];
+
+        var textoPA = partida.pa_dobrado
+            ? "PA dobrado"
+            : "PA normal";
+
+        seletor.innerHTML += `
+            <option value="${partida.id_partida}">
+                Queda ${partida.numero_partida}
+                - ${escaparHTML(partida.mapa)}
+                - ${textoPA}
+            </option>
+        `;
+
+    }
+
+    seletor.value = valorAnterior;
+
+    if (seletor.selectedIndex === -1) {
+
+        seletor.value = "";
+
+    }
+
+    if (typeof carregarResultadosPartida === "function") {
+
+        carregarResultadosPartida();
+
+    }
+
+}
+
+
+// Atualiza os módulos dependentes das partidas
+function atualizarDependenciasPartidas() {
+
+    if (typeof carregarPublicacao === "function") {
+
+        carregarPublicacao();
+
+    }
+
+}
+
+
+/* ==================================================
+   09. LANÇAMENTO DE RESULTADOS
+   ================================================== */
+
+// Retorna o resultado de um slot em uma partida
+function obterResultadoSlot(idPartida, idSlot) {
+
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        var resultado = resultadosSlotPartida[i];
+
+        if (
+            resultado.id_partida === idPartida &&
+            resultado.id_slot_campeonato === idSlot
+        ) {
+
+            return resultado;
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Retorna a participação de um jogador
+function obterParticipacaoJogador(idResultado, idSlotJogador) {
+
+    for (var i = 0; i < participacoesJogadores.length; i++) {
+
+        var participacao = participacoesJogadores[i];
+
+        if (
+            participacao.id_resultado === idResultado &&
+            participacao.id_slot_jogador === idSlotJogador
+        ) {
+
+            return participacao;
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Retorna os slots de um campeonato
+function obterSlotsCampeonato(idCampeonato) {
+
+    var slots = [];
+
+    for (var i = 0; i < slotsCampeonato.length; i++) {
+
+        if (
+            slotsCampeonato[i].id_campeonato === idCampeonato
+        ) {
+
+            slots.push(slotsCampeonato[i]);
+
+        }
+
+    }
+
+    slots.sort(function (a, b) {
+
+        return a.numero_slot - b.numero_slot;
+
+    });
+
+    return slots;
+
+}
+
+
+// Verifica se as oito posições foram configuradas
+function pontuacaoCampeonatoConfigurada(idCampeonato) {
+
+    for (var i = 1; i <= 8; i++) {
+
+        if (obterPontosPosicao(idCampeonato, i) === null) {
+
+            return false;
+
+        }
+
+    }
+
+    return true;
+
+}
+
+
+// Carrega a tabela de resultados da partida
+function carregarResultadosPartida() {
+
+    ocultarMensagemPainel("mensagem_resultados");
+
+    var idPartida = Number(
+        document.getElementById("partida_resultados_select").value
+    );
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    var tbody = document.getElementById(
+        "tbody_resultados_partida"
+    );
+
+    var informacoes = document.getElementById(
+        "informacoes_partida_resultados"
+    );
+
+    var botaoSalvar = document.getElementById(
+        "btn_salvar_resultados"
+    );
+
+    tbody.innerHTML = "";
+
+    informacoes.hidden = true;
+
+    botaoSalvar.disabled = true;
+
+    var partida = obterPartida(idPartida);
+
+    if (
+        partida === null ||
+        partida.id_campeonato !== idCampeonato
+    ) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="mensagem-tabela-painel">
+                    Selecione uma partida.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    informacoes.hidden = false;
+
+    informacoes.textContent =
+        "Queda " + partida.numero_partida +
+        " | " + partida.mapa +
+        " | " + formatarDataHora(partida.data_hora) +
+        " | " + (partida.pa_dobrado ? "PA DOBRADO" : "PA NORMAL");
+
+    // Verifica a configuração de PP
+    if (!pontuacaoCampeonatoConfigurada(idCampeonato)) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="mensagem-tabela-painel">
+                    Configure a pontuação por posição do campeonato.
+                </td>
+            </tr>
+        `;
+
+        exibirMensagemPainel(
+            "mensagem_resultados",
+            "Salve a tabela de PP antes de lançar os resultados.",
+            "aviso"
+        );
+
+        return;
+
+    }
+
+    var slots = obterSlotsCampeonato(idCampeonato);
+
+    if (slots.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="mensagem-tabela-painel">
+                    Nenhum slot cadastrado neste campeonato.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    var possuiResultados = partidaPossuiResultados(idPartida);
+
+    // Gera uma linha para cada slot
+    for (var i = 0; i < slots.length; i++) {
+
+        var slot = slots[i];
+
+        var idSlot = slot.id_slot_campeonato;
+
+        var resultado = obterResultadoSlot(idPartida, idSlot);
+
+        var integrantes = obterIntegrantesSlot(idSlot);
+
+        var slotPresente =
+            !possuiResultados || resultado !== null;
+
+        var colocacao = resultado !== null
+            ? resultado.colocacao
+            : "";
+
+        var listaJogadores = `
+            <div class="lista-jogadores-partida">
+        `;
+
+        var listaAbates = `
+            <div class="lista-abates-partida">
+        `;
+
+        // Gera os jogadores e seus campos de abates
+        for (var j = 0; j < integrantes.length; j++) {
+
+            var integrante = integrantes[j];
+
+            var jogador = obterJogador(
+                integrante.id_jogador
+            );
+
+            if (jogador === null) {
+
+                continue;
+
+            }
+
+            var idVinculo = integrante.id_slot_jogador;
+
+            var participacao = null;
+
+            if (resultado !== null) {
+
+                participacao = obterParticipacaoJogador(
+                    resultado.id_resultado,
+                    idVinculo
+                );
+
+            }
+
+            var jogadorPresente =
+                !possuiResultados || participacao !== null;
+
+            var abates = participacao !== null
+                ? participacao.quantidade_abates
+                : 0;
+
+            listaJogadores += `
+                <div
+                    class="jogador-partida"
+                    id="linha_jogador_${idVinculo}">
+
+                    <input
+                        type="checkbox"
+                        id="participou_jogador_${idVinculo}"
+                        ${jogadorPresente ? "checked" : ""}
+                        onchange="alternarParticipacaoJogador(${idSlot}, ${idVinculo})">
+
+                    <label for="participou_jogador_${idVinculo}">
+                        ${escaparHTML(jogador.nickname)}
+                    </label>
+
+                </div>
+            `;
+
+            listaAbates += `
+                <input
+                    type="number"
+                    id="abates_jogador_${idVinculo}"
+                    aria-label="Abates de ${escaparHTML(jogador.nickname)}"
+                    min="0"
+                    max="2147483647"
+                    step="1"
+                    value="${abates}"
+                    oninput="calcularPontuacaoSlot(${idSlot})">
+            `;
+
+        }
+
+        listaJogadores += `</div>`;
+
+        listaAbates += `</div>`;
+
+        tbody.innerHTML += `
+            <tr id="linha_resultado_slot_${idSlot}">
+
+                <td>
+                    <span class="numero-slot-tabela">
+                        ${slot.numero_slot}
+                    </span>
+                </td>
+
+                <td>
+                    <input
+                        type="checkbox"
+                        id="participou_slot_${idSlot}"
+                        aria-label="Participação do slot ${slot.numero_slot}"
+                        ${slotPresente ? "checked" : ""}
+                        onchange="alternarParticipacaoSlot(${idSlot})">
+                </td>
+
+                <td>
+                    <input
+                        type="number"
+                        id="colocacao_slot_${idSlot}"
+                        aria-label="Colocação do slot ${slot.numero_slot}"
+                        min="1"
+                        max="${slots.length}"
+                        step="1"
+                        value="${colocacao}"
+                        oninput="calcularPontuacaoSlot(${idSlot})">
+                </td>
+
+                <td>${listaJogadores}</td>
+
+                <td>${listaAbates}</td>
+
+                <td>
+                    <span
+                        class="pontuacao-calculada"
+                        id="pa_slot_${idSlot}">
+                        0
+                    </span>
+                </td>
+
+                <td>
+                    <span
+                        class="pontuacao-calculada"
+                        id="pp_slot_${idSlot}">
+                        0
+                    </span>
+                </td>
+
+                <td>
+                    <span
+                        class="pontuacao-total-partida"
+                        id="pt_slot_${idSlot}">
+                        0
+                    </span>
+                </td>
+
+            </tr>
+        `;
+
+    }
+
+    // Atualiza os campos após gerar toda a tabela
+    for (var i = 0; i < slots.length; i++) {
+
+        atualizarCamposParticipacaoSlot(
+            slots[i].id_slot_campeonato
+        );
+
+    }
+
+    botaoSalvar.disabled = false;
+
+}
+
+
+// Atualiza os campos de participação de um slot
+function atualizarCamposParticipacaoSlot(idSlot) {
+
+    var participou = document.getElementById(
+        "participou_slot_" + idSlot
+    ).checked;
+
+    var linha = document.getElementById(
+        "linha_resultado_slot_" + idSlot
+    );
+
+    var campoColocacao = document.getElementById(
+        "colocacao_slot_" + idSlot
+    );
+
+    campoColocacao.disabled = !participou;
+
+    linha.classList.toggle("slot-ausente", !participou);
+
+    var integrantes = obterIntegrantesSlot(idSlot);
+
+    for (var i = 0; i < integrantes.length; i++) {
+
+        var idVinculo = integrantes[i].id_slot_jogador;
+
+        var checkboxJogador = document.getElementById(
+            "participou_jogador_" + idVinculo
+        );
+
+        var campoAbates = document.getElementById(
+            "abates_jogador_" + idVinculo
+        );
+
+        var linhaJogador = document.getElementById(
+            "linha_jogador_" + idVinculo
+        );
+
+        checkboxJogador.disabled = !participou;
+
+        campoAbates.disabled =
+            !participou || !checkboxJogador.checked;
+
+        linhaJogador.classList.toggle(
+            "jogador-ausente",
+            !participou || !checkboxJogador.checked
+        );
+
+    }
+
+    calcularPontuacaoSlot(idSlot);
+
+}
+
+
+// Controla a participação do slot
+function alternarParticipacaoSlot(idSlot) {
+
+    atualizarCamposParticipacaoSlot(idSlot);
+
+}
+
+
+// Controla a participação individual
+function alternarParticipacaoJogador(idSlot, idVinculo) {
+
+    atualizarCamposParticipacaoSlot(idSlot);
+
+}
+
+
+// Calcula PA, PP e PT em tempo real
+function calcularPontuacaoSlot(idSlot) {
+
+    var idPartida = Number(
+        document.getElementById("partida_resultados_select").value
+    );
+
+    var partida = obterPartida(idPartida);
+
+    if (partida === null) {
+
+        return;
+
+    }
+
+    var participou = document.getElementById(
+        "participou_slot_" + idSlot
+    ).checked;
+
+    var elementoPA = document.getElementById(
+        "pa_slot_" + idSlot
+    );
+
+    var elementoPP = document.getElementById(
+        "pp_slot_" + idSlot
+    );
+
+    var elementoPT = document.getElementById(
+        "pt_slot_" + idSlot
+    );
+
+    if (!participou) {
+
+        elementoPA.textContent = "--";
+        elementoPP.textContent = "--";
+        elementoPT.textContent = "--";
+
+        return;
+
+    }
+
+    var integrantes = obterIntegrantesSlot(idSlot);
+
+    var totalAbates = 0;
+
+    var totalPresentes = 0;
+
+    for (var i = 0; i < integrantes.length; i++) {
+
+        var idVinculo = integrantes[i].id_slot_jogador;
+
+        var jogadorPresente = document.getElementById(
+            "participou_jogador_" + idVinculo
+        ).checked;
+
+        if (jogadorPresente) {
+
+            totalPresentes++;
+
+            var valor = document.getElementById(
+                "abates_jogador_" + idVinculo
+            ).value;
+
+            var abates = Number(valor);
+
+            if (
+                valor === "" ||
+                !Number.isInteger(abates) ||
+                abates < 0 ||
+                abates > 2147483647
+            ) {
+
+                elementoPA.textContent = "--";
+                elementoPP.textContent = "--";
+                elementoPT.textContent = "--";
+
+                return;
+
+            }
+
+            totalAbates += abates;
+
+        }
+
+    }
+
+    if (totalPresentes === 0) {
+
+        elementoPA.textContent = "--";
+        elementoPP.textContent = "--";
+        elementoPT.textContent = "--";
+
+        return;
+
+    }
+
+    var multiplicador = partida.pa_dobrado ? 2 : 1;
+
+    var pa = totalAbates * multiplicador;
+
+    var colocacao = Number(
+        document.getElementById("colocacao_slot_" + idSlot).value
+    );
+
+    var limiteColocacao = obterSlotsCampeonato(
+        partida.id_campeonato
+    ).length;
+
+    elementoPA.textContent = pa;
+
+    if (
+        !Number.isInteger(colocacao) ||
+        colocacao < 1 ||
+        colocacao > limiteColocacao
+    ) {
+
+        elementoPP.textContent = "--";
+        elementoPT.textContent = "--";
+
+        return;
+
+    }
+
+    var pp = obterPontosPosicao(
+        partida.id_campeonato,
+        colocacao
+    );
+
+    if (pp === null) {
+
+        elementoPP.textContent = "--";
+        elementoPT.textContent = "--";
+
+        return;
+
+    }
+
+    elementoPP.textContent = pp;
+
+    elementoPT.textContent = pa + pp;
+
+}
+
+
+// Valida e salva os resultados completos da partida
+function salvarResultadosPartida() {
+
+    ocultarMensagemPainel("mensagem_resultados");
+
+    var idPartida = Number(
+        document.getElementById("partida_resultados_select").value
+    );
+
+    var idCampeonato = Number(
+        document.getElementById("campeonato_partidas_select").value
+    );
+
+    var partida = obterPartida(idPartida);
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (
+        partida === null ||
+        campeonato === null ||
+        partida.id_campeonato !== idCampeonato
+    ) {
+
+        exibirMensagemPainel(
+            "mensagem_resultados",
+            "Selecione uma partida válida.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    if (!pontuacaoCampeonatoConfigurada(idCampeonato)) {
+
+        exibirMensagemPainel(
+            "mensagem_resultados",
+            "Configure a pontuação por posição.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    var slots = obterSlotsCampeonato(idCampeonato);
+
+    var colocacoesUtilizadas = [];
+
+    var novosResultados = [];
+
+    // Valida todos os registros antes de modificar os vetores
+    for (var i = 0; i < slots.length; i++) {
+
+        var slot = slots[i];
+
+        var idSlot = slot.id_slot_campeonato;
+
+        var participou = document.getElementById(
+            "participou_slot_" + idSlot
+        ).checked;
+
+        // Slots ausentes não possuem resultados
+        if (!participou) {
+
+            continue;
+
+        }
+
+        var valorColocacao = document.getElementById(
+            "colocacao_slot_" + idSlot
+        ).value;
+
+        var colocacao = Number(valorColocacao);
+
+        if (
+            valorColocacao === "" ||
+            !Number.isInteger(colocacao) ||
+            colocacao < 1 ||
+            colocacao > slots.length
+        ) {
+
+            exibirMensagemPainel(
+                "mensagem_resultados",
+                "Informe uma colocação válida para o slot " +
+                slot.numero_slot + ".",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        // Impede colocações repetidas
+        if (colocacoesUtilizadas.includes(colocacao)) {
+
+            exibirMensagemPainel(
+                "mensagem_resultados",
+                "A colocação " + colocacao +
+                " foi atribuída a mais de um slot.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        colocacoesUtilizadas.push(colocacao);
+
+        var integrantes = obterIntegrantesSlot(idSlot);
+
+        var novasParticipacoes = [];
+
+        // Valida a participação de cada integrante
+        for (var j = 0; j < integrantes.length; j++) {
+
+            var integrante = integrantes[j];
+
+            var idVinculo = integrante.id_slot_jogador;
+
+            var jogadorPresente = document.getElementById(
+                "participou_jogador_" + idVinculo
+            ).checked;
+
+            // Jogadores ausentes não possuem participação
+            if (!jogadorPresente) {
+
+                continue;
+
+            }
+
+            var valorAbates = document.getElementById(
+                "abates_jogador_" + idVinculo
+            ).value;
+
+            var abates = Number(valorAbates);
+
+            if (
+                valorAbates === "" ||
+                !Number.isInteger(abates) ||
+                abates < 0 ||
+                abates > 2147483647
+            ) {
+
+                var jogador = obterJogador(
+                    integrante.id_jogador
+                );
+
+                exibirMensagemPainel(
+                    "mensagem_resultados",
+                    "Informe uma quantidade válida de abates para " +
+                    jogador.nickname + ".",
+                    "erro"
+                );
+
+                return;
+
+            }
+
+            novasParticipacoes.push({
+
+                id_slot_jogador: idVinculo,
+                quantidade_abates: abates
+
+            });
+
+        }
+
+        // Um slot presente deve ter pelo menos um jogador
+        if (novasParticipacoes.length === 0) {
+
+            exibirMensagemPainel(
+                "mensagem_resultados",
+                "O slot " + slot.numero_slot +
+                " deve possuir pelo menos um jogador participante.",
+                "erro"
+            );
+
+            return;
+
+        }
+
+        novosResultados.push({
+
+            id_slot_campeonato: idSlot,
+            colocacao: colocacao,
+            participacoes: novasParticipacoes
+
+        });
+
+    }
+
+    // Exige pelo menos um slot participante
+    if (novosResultados.length === 0) {
+
+        exibirMensagemPainel(
+            "mensagem_resultados",
+            "Registre pelo menos um slot participante.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    // Garante colocações consecutivas, sem posições vazias
+    for (var i = 1; i <= novosResultados.length; i++) {
+
+        if (!colocacoesUtilizadas.includes(i)) {
+
+            exibirMensagemPainel(
+                "mensagem_resultados",
+                "As colocações devem ser consecutivas, de 1 até " +
+                novosResultados.length + ".",
+                "erro"
+            );
+
+            return;
+
+        }
+
+    }
+
+    var editando = partidaPossuiResultados(idPartida);
+
+    // Confirma a substituição dos resultados existentes
+    if (editando || campeonato.publicado === true) {
+
+        var mensagemConfirmacao =
+            "Os resultados anteriores serão atualizados. Deseja continuar?";
+
+        if (campeonato.publicado === true) {
+
+            mensagemConfirmacao =
+                "Este campeonato já está publicado. A alteração poderá modificar a classificação geral. Deseja continuar?";
+
+        }
+
+        if (confirm(mensagemConfirmacao) === false) {
+
+            return;
+
+        }
+
+    }
+
+    // Remove os registros anteriores somente após validar tudo
+    removerResultadosPartida(idPartida);
+
+    // Registra os novos resultados
+    for (var i = 0; i < novosResultados.length; i++) {
+
+        var resultado = novosResultados[i];
+
+        var idResultado = proximoIdResultado;
+
+        resultadosSlotPartida.push({
+
+            id_resultado: idResultado,
+            id_partida: idPartida,
+            id_slot_campeonato: resultado.id_slot_campeonato,
+            id_campeonato: idCampeonato,
+            colocacao: resultado.colocacao
+
+        });
+
+        proximoIdResultado++;
+
+        // Registra os jogadores que realmente participaram
+        for (var j = 0; j < resultado.participacoes.length; j++) {
+
+            var participacao = resultado.participacoes[j];
+
+            participacoesJogadores.push({
+
+                id_participacao: proximoIdParticipacao,
+                id_resultado: idResultado,
+                id_slot_campeonato: resultado.id_slot_campeonato,
+                id_slot_jogador: participacao.id_slot_jogador,
+                quantidade_abates: participacao.quantidade_abates
+
+            });
+
+            proximoIdParticipacao++;
+
+        }
+
+    }
+
+    listarPartidas();
+
+    carregarResultadosPartida();
+
+    atualizarDependenciasPartidas();
+
+    var mensagemSucesso = editando
+        ? "Resultados atualizados com sucesso!"
+        : "Resultados registrados com sucesso!";
+
+    exibirMensagemPainel(
+        "mensagem_resultados",
+        mensagemSucesso,
+        "sucesso"
+    );
+
+}
+
 
 
 
