@@ -2,210 +2,358 @@
 <html lang="pt-br">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>AquaTech | Cadastro</title>
+  <title>Cuscuz Esports | Cadastro</title>
 
+  <!-- FAVICON -->
+  <link rel="icon" href="./assets/imgs/logo.png" type="image/png">
+
+  <!-- ESTILIZAÇÃO -->
+  <link rel="stylesheet" href="./css/estilo.css">
+
+  <!-- FONT AWESOME -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <!-- SESSÃO -->
   <script src="./js/sessao.js"></script>
-
-  <link rel="stylesheet" href="./css/estilo.css" />
-  <link rel="icon" href="./assets/icon/favicon2.ico" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" />
 </head>
 
-<body onload="listar()">
-  <!--header inicio-->
-  <div class="header">
-    <div class="container">
-      <h1 class="titulo">AquaTech</h1>
-      <ul class="navbar">
-        <li>
-          <a href="index.html">Inicial</a>
-        </li>
-        <li>
-          <a href="simulador.html">Simulador</a>
-        </li>
-        <li>|</li>
-        <li>
-          <a href="login.html">Login</a>
-        </li>
-        <li class="agora">
-          <a href="#">Cadastro</a>
-        </li>
-      </ul>
-    </div>
-  </div>
-  <!--header fim-->
+<body>
+  <!-- CABEÇALHO -->
+  <header class="header">
+    <div class="container-header">
 
-  <div class="login">
-    <div class="alerta_erro">
-      <div class="card_erro" id="cardErro">
-        <span id="mensagem_erro"></span>
-      </div>
+      <a href="./index.html" class="logo-header">
+        <img src="./assets/imgs/logo.png" alt="Cuscuz Esports">
+      </a>
+
+      <nav class="navegacao-header" aria-label="Menu principal">
+        <ul class="menu-header">
+          <li>
+            <a href="./index.html">HOME</a>
+          </li>
+          <li>
+            <a href="./dashboard/ranking.html">RANKING</a>
+          </li>
+          <li>
+            <a href="./index.html#sobre">SOBRE</a>
+          </li>
+        </ul>
+      </nav>
+
+      <a href="./dashboard/painel.html" class="botao-login-header botao-voltar-painel">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>VOLTAR AO PAINEL</span>
+      </a>
+
     </div>
-    <div class="container">
-      <div class="card card-cadastro">
-        <h2>Bem-vindo!</h2>
-        <div class="formulario">
-          <!--
-                         Para inserir mais um campo, copie uma das inputs abaixo.
-                         Assim que inserir vá para o script abaixo.
-                     -->
-          <div class="campo">
-            <span>Código de ativação:</span>
-            <input id="codigo_input" type="text" placeholder="Insira aqui seu código" />
-          </div>
-          <div class="campo">
-            <span>Nome:</span>
-            <input id="nome_input" type="text" placeholder="Seu nome" />
-          </div>
-          <div class="campo">
-            <span>E-mail:</span>
-            <input id="email_input" type="text" placeholder="meuemail@provedor.com" />
-          </div>
-          <div class="campo">
-            <span>Senha:</span>
-            <input id="senha_input" type="password" placeholder="******" />
-          </div>
-          <div class="campo">
-            <span>Confirmação da Senha:</span>
-            <input id="confirmacao_senha_input" type="password" placeholder="******" />
-          </div>
-          <button class="botao" onclick="cadastrar()">Cadastrar</button>
-        </div>
-        <div id="div_aguardar" class="loading-div">
-          <img src="./assets/circle-loading.gif" id="loading-gif" />
+  </header>
+
+  <!-- CADASTRO DE ADMINISTRADORES -->
+  <main class="pagina-cadastro">
+
+    <div class="container-cadastro">
+
+      <div class="card-cadastro">
+
+        <div class="titulo-cadastro">
+          <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+          <h1>CADASTRO</h1>
+          <p>Cadastre um novo administrador do Cuscuz Esports.</p>
         </div>
 
-        <div id="div_erros_login"></div>
-      </div>
-    </div>
-  </div>
+        <div class="formulario-cadastro">
 
-  <!--footer inicio-->
-  <div class="footer">
-    <div class="container">
-      <h4>Feito com amor por aluno &hearts; SPTech &copy; 2023-2026</h4>
+          <!-- NOME -->
+          <div class="campo-cadastro">
+            <label for="nome_input">Nome completo</label>
+            <input id="nome_input" type="text" placeholder="Digite o nome completo" maxlength="100">
+          </div>
+
+          <!-- E-MAIL -->
+          <div class="campo-cadastro">
+            <label for="email_input">E-mail</label>
+            <input id="email_input" type="email" placeholder="Digite o e-mail" maxlength="150">
+          </div>
+
+          <!-- SENHA -->
+          <div class="campo-cadastro">
+            <label for="senha_input">Senha</label>
+            <input id="senha_input" type="password" placeholder="Digite a senha">
+          </div>
+
+          <!-- CONFIRMAÇÃO DE SENHA -->
+          <div class="campo-cadastro">
+            <label for="confirmacao_senha_input">
+              Confirme a senha
+            </label>
+            <input id="confirmacao_senha_input" type="password" placeholder="Digite a senha novamente">
+          </div>
+
+          <!-- MENSAGEM DE RETORNO -->
+          <div class="mensagem-cadastro" id="cardErro" hidden>
+            <span id="mensagem_erro"></span>
+          </div>
+
+          <!-- BOTÃO -->
+          <button type="button" class="botao-cadastro" onclick="cadastrar()">
+
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            CADASTRAR ADMINISTRADOR
+
+          </button>
+
+        </div>
+
+      </div>
+
     </div>
-  </div>
-  <!--footer fim-->
+
+  </main>
+
+
+  <!-- ==========================================
+             FOOTER INSTITUCIONAL
+========================================== -->
+
+  <footer class="footer-cuscuz">
+
+    <div class="container-footer">
+
+      <!-- IDENTIDADE INSTITUCIONAL -->
+
+      <div class="footer-marca">
+
+        <a href="./index.html">
+          <img src="./assets/imgs/logo.png" alt="Logo Cuscuz Esports" class="footer-logo">
+        </a>
+
+        <h2>CUSCUZ ESPORTS</h2>
+
+        <p>
+          Mais que um time.<br>
+          Uma comunidade.
+        </p>
+
+        <span class="footer-slogan">
+          NÓS SOMOS CUSCUZ.
+        </span>
+
+      </div>
+
+      <!-- NAVEGAÇÃO -->
+
+      <div class="footer-coluna">
+
+        <h3>NAVEGAÇÃO</h3>
+
+        <ul class="footer-links">
+
+          <li>
+            <a href="./index.html">Home</a>
+          </li>
+
+          <li>
+            <a href="./index.html#sobre">Sobre nós</a>
+          </li>
+
+          <li>
+            <a href="./index.html#lideres">Nossa liderança</a>
+          </li>
+
+          <li>
+            <a href="./index.html#identidade">Nossa identidade</a>
+          </li>
+
+          <li>
+            <a href="./ranking.html">Ranking</a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <!-- REDES SOCIAIS -->
+
+      <div class="footer-coluna">
+
+        <h3>ACOMPANHE O CUSCUZ</h3>
+
+        <div class="footer-redes">
+
+          <!-- INSTAGRAM -->
+
+          <a href="https://www.instagram.com/cuscuz.esports" target="_blank" rel="noopener noreferrer"
+            class="footer-social" aria-label="Instagram" title="Instagram">
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" aria-hidden="true">
+
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+
+              <circle cx="12" cy="12" r="4" />
+
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+
+            </svg>
+
+          </a>
+
+          <!-- TIKTOK - INSERIR LINK POSTERIORMENTE -->
+
+          <a class="footer-social" aria-disabled="true" aria-label="TikTok" title="TikTok - em breve">
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+
+              <path d="M14 2h3.3c.3 2.4 1.8 4 4.2 4.4v3.4
+                            a9 9 0 0 1-4.2-1.3v7.2
+                            a6.3 6.3 0 1 1-6.3-6.3h.8v3.5
+                            a3 3 0 1 0 2.2 2.9z" />
+
+            </svg>
+
+          </a>
+
+          <!-- YOUTUBE - INSERIR LINK POSTERIORMENTE -->
+
+          <a class="footer-social" aria-disabled="true" aria-label="YouTube" title="YouTube - em breve">
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+
+              <path d="M21.6 7.2a2.8 2.8 0 0 0-2-2
+                            C17.8 4.7 12 4.7 12 4.7
+                            s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2
+                            C2 9 2 12 2 12s0 3 .4 4.8
+                            a2.8 2.8 0 0 0 2 2
+                            c1.8.5 7.6.5 7.6.5
+                            s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2
+                            c.4-1.8.4-4.8.4-4.8s0-3-.4-4.8zM10
+                            15.5v-7l6 3.5z" />
+
+            </svg>
+
+          </a>
+
+        </div>
+
+        <!-- CONTATO -->
+
+        <h4 class="footer-titulo-contato">
+          CONTATO
+        </h4>
+
+        <a href="mailto:cuscuz.esports@gmail.com" class="footer-email">
+
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+
+            <path d="m2 6 10 7 10-7" />
+
+          </svg>
+
+          <span>cuscuz.esports@gmail.com</span>
+
+        </a>
+
+      </div>
+
+      <!-- PROJETO ACADÊMICO -->
+
+      <div class="footer-coluna">
+
+        <h3>PROJETO ACADÊMICO</h3>
+
+        <div class="footer-academico">
+
+          <p>São Paulo Tech School</p>
+
+          <p>Análise e Desenvolvimento de Sistemas</p>
+
+          <p>Projeto Individual — 2026</p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ======================================
+        OBJETIVOS DE DESENVOLVIMENTO SUSTENTÁVEL
+    ======================================= -->
+
+    <div class="footer-compromisso-ods">
+
+      <h3>NOSSO COMPROMISSO COM OS ODS</h3>
+
+      <p class="footer-descricao-ods">
+        Uma comunidade comprometida com o bem-estar,
+        a inclusão e o respeito.
+      </p>
+
+      <div class="footer-lista-ods">
+
+        <!-- ODS 3 -->
+
+        <a href="https://brasil.un.org/pt-br/sdgs/3" target="_blank" rel="noopener noreferrer" class="footer-item-ods"
+          title="Conheça o ODS 3">
+
+          <img src="./assets/imgs/ods-3.jpeg" alt="ODS 3 - Saúde e Bem-Estar" loading="lazy">
+
+        </a>
+
+        <!-- ODS 10 -->
+
+        <a href="https://brasil.un.org/pt-br/sdgs/10" target="_blank" rel="noopener noreferrer" class="footer-item-ods"
+          title="Conheça o ODS 10">
+
+          <img src="./assets/imgs/ods-10.jpeg" alt="ODS 10 - Redução das Desigualdades" loading="lazy">
+
+        </a>
+
+        <!-- ODS 16 -->
+
+        <a href="https://brasil.un.org/pt-br/sdgs/16" target="_blank" rel="noopener noreferrer" class="footer-item-ods"
+          title="Conheça o ODS 16">
+
+          <img src="./assets/imgs/ods-16.jpeg" alt="ODS 16 - Paz, Justiça e Instituições Eficazes" loading="lazy">
+
+        </a>
+
+      </div>
+
+      <span class="footer-agenda-2030">
+        Objetivos de Desenvolvimento Sustentável — Agenda 2030
+      </span>
+
+    </div>
+
+    <!-- BARRA INFERIOR -->
+
+    <div class="footer-rodape">
+
+      <p>
+        &copy; 2026 Cuscuz Esports.
+        Todos os direitos reservados.
+      </p>
+
+      <p>
+        Desenvolvido por
+        <strong>Laripop</strong>
+        <span class="footer-coracao">♥</span>
+      </p>
+
+    </div>
+
+  </footer>
+
+<!-- JAVASCRIPT DO CADASTRO -->
+<script src="./js/cadastro.js"></script>
+
 </body>
 
 </html>
-
-<script>
-
-  // Array para armazenar empresas cadastradas para validação de código de ativação 
-  let listaEmpresasCadastradas = [];
-
-  function cadastrar() {
-    // aguardar();
-
-    //Recupere o valor da nova input pelo nome do id
-    // Agora vá para o método fetch logo abaixo
-    var nomeVar = nome_input.value;
-    var emailVar = email_input.value;
-    var senhaVar = senha_input.value;
-    var confirmacaoSenhaVar = confirmacao_senha_input.value;
-    var codigoVar = codigo_input.value;
-    var idEmpresaVincular
-
-    // Verificando se há algum campo em branco
-    if (
-      nomeVar == "" ||
-      emailVar == "" ||
-      senhaVar == "" ||
-      confirmacaoSenhaVar == "" ||
-      codigoVar == ""
-    ) {
-      cardErro.style.display = "block";
-      mensagem_erro.innerHTML =
-        "(Mensagem de erro para todos os campos em branco)";
-
-      finalizarAguardar();
-      return false;
-    } else {
-      setInterval(sumirMensagem, 5000);
-    }
-
-    // Verificando se o código de ativação é de alguma empresa cadastrada
-    for (let i = 0; i < listaEmpresasCadastradas.length; i++) {
-      if (listaEmpresasCadastradas[i].codigo_ativacao == codigoVar) {
-        idEmpresaVincular = listaEmpresasCadastradas[i].id
-        console.log("Código de ativação válido.");
-        break;
-      } else {
-        cardErro.style.display = "block";
-        mensagem_erro.innerHTML = "(Mensagem de erro para código inválido)";
-        finalizarAguardar();
-      }
-    }
-
-    // Enviando o valor da nova input
-    fetch("/usuarios/cadastrar", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        // crie um atributo que recebe o valor recuperado aqui
-        // Agora vá para o arquivo routes/usuario.js
-        nomeServer: nomeVar,
-        emailServer: emailVar,
-        senhaServer: senhaVar,
-        idEmpresaVincularServer: idEmpresaVincular
-      }),
-    })
-      .then(function (resposta) {
-        console.log("resposta: ", resposta);
-
-        if (resposta.ok) {
-          cardErro.style.display = "block";
-
-          mensagem_erro.innerHTML =
-            "Cadastro realizado com sucesso! Redirecionando para tela de Login...";
-
-          setTimeout(() => {
-            window.location = "login.html";
-          }, "2000");
-
-          limparFormulario();
-          finalizarAguardar();
-        } else {
-          throw "Houve um erro ao tentar realizar o cadastro!";
-        }
-      })
-      .catch(function (resposta) {
-        console.log(`#ERRO: ${resposta}`);
-        finalizarAguardar();
-      });
-
-    return false;
-  }
-
-  // Listando empresas cadastradas 
-  function listar() {
-    fetch("/empresas/listar", {
-      method: "GET",
-    })
-      .then(function (resposta) {
-        resposta.json().then((empresas) => {
-          empresas.forEach((empresa) => {
-            listaEmpresasCadastradas.push(empresa);
-
-            console.log("listaEmpresasCadastradas")
-            console.log(listaEmpresasCadastradas[0].codigo_ativacao)
-          });
-        });
-      })
-      .catch(function (resposta) {
-        console.log(`#ERRO: ${resposta}`);
-      });
-  }
-
-  function sumirMensagem() {
-    cardErro.style.display = "none";
-  }
-</script>
