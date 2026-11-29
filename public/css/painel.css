@@ -2023,6 +2023,27 @@
     margin-top: 20px;
 }
 
+/* Conteúdo dinâmico dos indicadores da prévia */
+
+#conteudo_campeao_previa,
+#conteudo_mvp_previa {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    width: 100%;
+
+    text-align: center;
+
+}
+
 /* ==================================================
    14. RESPONSIVIDADE
    ================================================== */

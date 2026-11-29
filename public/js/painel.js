@@ -5306,6 +5306,1095 @@ function obterDadosDashboard(idCampeonato) {
 }
 
 
+/* ==================================================
+   11. PRÉVIA E PUBLICAÇÃO DO CAMPEONATO
+   ================================================== */
+
+var dadosPreviaDashboard = null;
+
+var indiceCampeaoPrevia = 0;
+
+var indiceMVPPrevia = 0;
+
+
+// Retorna a data atual no formato YYYY-MM-DD
+function obterDataAtualPainel() {
+
+    var hoje = new Date();
+
+    var ano = hoje.getFullYear();
+
+    var mes = String(hoje.getMonth() + 1).padStart(2, "0");
+
+    var dia = String(hoje.getDate()).padStart(2, "0");
+
+    return ano + "-" + mes + "-" + dia;
+
+}
+
+
+// Verifica se as formações dos slots são válidas
+function verificarFormacoesCampeonato(idCampeonato) {
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (campeonato === null) {
+
+        return false;
+
+    }
+
+    var slots = obterSlotsCampeonato(idCampeonato);
+
+    var limite = obterLimiteIntegrantes(
+        campeonato.modalidade
+    );
+
+    if (slots.length === 0) {
+
+        return false;
+
+    }
+
+    var jogadoresVinculados = [];
+
+    for (var i = 0; i < slots.length; i++) {
+
+        var integrantes = obterIntegrantesSlot(
+            slots[i].id_slot_campeonato
+        );
+
+        if (
+            integrantes.length < 1 ||
+            integrantes.length > limite
+        ) {
+
+            return false;
+
+        }
+
+        for (var j = 0; j < integrantes.length; j++) {
+
+            var idJogador = integrantes[j].id_jogador;
+
+            if (
+                obterJogador(idJogador) === null ||
+                jogadoresVinculados.includes(idJogador)
+            ) {
+
+                return false;
+
+            }
+
+            jogadoresVinculados.push(idJogador);
+
+        }
+
+    }
+
+    return true;
+
+}
+
+
+// Verifica a validade dos resultados de uma partida
+function verificarResultadosPartida(idPartida) {
+
+    var partida = obterPartida(idPartida);
+
+    if (partida === null) {
+
+        return false;
+
+    }
+
+    var resultados = [];
+
+    var colocacoes = [];
+
+    var slotsUtilizados = [];
+
+    for (var i = 0; i < resultadosSlotPartida.length; i++) {
+
+        var resultado = resultadosSlotPartida[i];
+
+        if (resultado.id_partida === idPartida) {
+
+            resultados.push(resultado);
+
+        }
+
+    }
+
+    if (resultados.length === 0) {
+
+        return false;
+
+    }
+
+    var slotsCampeonatoAtual = obterSlotsCampeonato(
+        partida.id_campeonato
+    );
+
+    for (var i = 0; i < resultados.length; i++) {
+
+        var resultado = resultados[i];
+
+        var slotValido = false;
+
+        for (var j = 0; j < slotsCampeonatoAtual.length; j++) {
+
+            if (
+                slotsCampeonatoAtual[j].id_slot_campeonato ===
+                resultado.id_slot_campeonato
+            ) {
+
+                slotValido = true;
+
+                break;
+
+            }
+
+        }
+
+        if (
+            !slotValido ||
+            resultado.id_campeonato !== partida.id_campeonato ||
+            slotsUtilizados.includes(resultado.id_slot_campeonato)
+        ) {
+
+            return false;
+
+        }
+
+        slotsUtilizados.push(
+            resultado.id_slot_campeonato
+        );
+
+        if (
+            !Number.isInteger(resultado.colocacao) ||
+            resultado.colocacao < 1 ||
+            resultado.colocacao > resultados.length ||
+            colocacoes.includes(resultado.colocacao)
+        ) {
+
+            return false;
+
+        }
+
+        colocacoes.push(resultado.colocacao);
+
+        var pp = obterPontosPosicao(
+            partida.id_campeonato,
+            resultado.colocacao
+        );
+
+        if (pp === null) {
+
+            return false;
+
+        }
+
+        var participacoes = obterParticipacoesResultado(
+            resultado.id_resultado
+        );
+
+        if (participacoes.length === 0) {
+
+            return false;
+
+        }
+
+        var vinculosUtilizados = [];
+
+        for (var j = 0; j < participacoes.length; j++) {
+
+            var participacao = participacoes[j];
+
+            var vinculo = obterVinculoJogador(
+                participacao.id_slot_jogador
+            );
+
+            if (
+                vinculo === null ||
+                vinculo.id_slot_campeonato !==
+                    resultado.id_slot_campeonato ||
+                vinculo.id_campeonato !== partida.id_campeonato ||
+                participacao.id_slot_campeonato !==
+                    resultado.id_slot_campeonato ||
+                obterJogador(vinculo.id_jogador) === null ||
+                vinculosUtilizados.includes(
+                    participacao.id_slot_jogador
+                )
+            ) {
+
+                return false;
+
+            }
+
+            if (
+                !Number.isInteger(
+                    participacao.quantidade_abates
+                ) ||
+                participacao.quantidade_abates < 0 ||
+                participacao.quantidade_abates > 2147483647
+            ) {
+
+                return false;
+
+            }
+
+            vinculosUtilizados.push(
+                participacao.id_slot_jogador
+            );
+
+        }
+
+    }
+
+    return true;
+
+}
+
+
+// Verifica todas as condições necessárias para publicação
+function verificarPendenciasPublicacao(idCampeonato) {
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (campeonato === null) {
+
+        return [];
+
+    }
+
+    var slots = obterSlotsCampeonato(idCampeonato);
+
+    var totalPartidas = 0;
+
+    var partidasValidas = 0;
+
+    var partidasEncerradas = true;
+
+    var agora = new Date();
+
+    for (var i = 0; i < partidas.length; i++) {
+
+        var partida = partidas[i];
+
+        if (partida.id_campeonato === idCampeonato) {
+
+            totalPartidas++;
+
+            if (verificarResultadosPartida(partida.id_partida)) {
+
+                partidasValidas++;
+
+            }
+
+            var dataPartida = new Date(
+                partida.data_hora.replace(" ", "T")
+            );
+
+            if (
+                Number.isNaN(dataPartida.getTime()) ||
+                dataPartida > agora
+            ) {
+
+                partidasEncerradas = false;
+
+            }
+
+        }
+
+    }
+
+    var campeonatoEncerrado =
+        campeonato.data_fim !== null &&
+        campeonato.data_fim !== "" &&
+        campeonato.data_fim >= campeonato.data_inicio &&
+        campeonato.data_fim <= obterDataAtualPainel() &&
+        partidasEncerradas;
+
+    var totalParticipantes = contarParticipantes(
+        idCampeonato
+    );
+
+    var verificacoes = [
+
+        {
+            descricao: "Campeonato encerrado",
+            concluido: campeonatoEncerrado
+        },
+
+        {
+            descricao: "Slots cadastrados",
+            concluido: slots.length > 0
+        },
+
+        {
+            descricao: "Formações dos slots válidas",
+            concluido: verificarFormacoesCampeonato(
+                idCampeonato
+            )
+        },
+
+        {
+            descricao: "Pontuação por posição configurada",
+            concluido: pontuacaoCampeonatoConfigurada(
+                idCampeonato
+            )
+        },
+
+        {
+            descricao: "Partidas cadastradas",
+            concluido: totalPartidas > 0
+        },
+
+        {
+            descricao:
+                "Resultados válidos (" +
+                partidasValidas + "/" +
+                totalPartidas + " partidas)",
+
+            concluido:
+                totalPartidas > 0 &&
+                partidasValidas === totalPartidas
+        },
+
+        {
+            descricao:
+                "Participantes registrados (" +
+                totalParticipantes + " jogadores)",
+
+            concluido: totalParticipantes > 0
+        }
+
+    ];
+
+    return verificacoes;
+
+}
+
+
+// Verifica se todas as condições foram atendidas
+function campeonatoAptoPublicacao(idCampeonato) {
+
+    var verificacoes = verificarPendenciasPublicacao(
+        idCampeonato
+    );
+
+    if (verificacoes.length === 0) {
+
+        return false;
+
+    }
+
+    for (var i = 0; i < verificacoes.length; i++) {
+
+        if (verificacoes[i].concluido === false) {
+
+            return false;
+
+        }
+
+    }
+
+    return true;
+
+}
+
+
+// Exibe o checklist de conferência
+function exibirChecklistPublicacao(idCampeonato) {
+
+    var container = document.getElementById(
+        "checklist_publicacao"
+    );
+
+    var verificacoes = verificarPendenciasPublicacao(
+        idCampeonato
+    );
+
+    container.innerHTML = "";
+
+    for (var i = 0; i < verificacoes.length; i++) {
+
+        var verificacao = verificacoes[i];
+
+        var classe = verificacao.concluido
+            ? "concluido"
+            : "pendente";
+
+        var icone = verificacao.concluido
+            ? "fa-circle-check"
+            : "fa-circle-xmark";
+
+        container.innerHTML += `
+            <div class="item-checklist-publicacao ${classe}">
+
+                <i class="fa-solid ${icone}"></i>
+
+                <span>
+                    ${escaparHTML(verificacao.descricao)}
+                </span>
+
+            </div>
+        `;
+
+    }
+
+}
+
+
+// Carrega a seção de publicação
+function carregarPublicacao() {
+
+    ocultarMensagemPainel("mensagem_publicacao");
+
+    var idCampeonato = Number(
+        document.getElementById(
+            "campeonato_publicacao_select"
+        ).value
+    );
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    var status = document.getElementById(
+        "status_publicacao"
+    );
+
+    var confirmacao = document.getElementById(
+        "confirmacao_publicacao_input"
+    );
+
+    var botaoPublicar = document.getElementById(
+        "btn_publicar_campeonato"
+    );
+
+    var linkRanking = document.getElementById(
+        "link_ranking_publicado"
+    );
+
+    confirmacao.checked = false;
+
+    confirmacao.disabled = true;
+
+    botaoPublicar.disabled = true;
+
+    botaoPublicar.hidden = false;
+
+    linkRanking.hidden = true;
+
+    dadosPreviaDashboard = null;
+
+    indiceCampeaoPrevia = 0;
+
+    indiceMVPPrevia = 0;
+
+    if (campeonato === null) {
+
+        status.textContent = "--";
+
+        document.getElementById(
+            "checklist_publicacao"
+        ).innerHTML = `
+            <p class="mensagem-tabela-painel">
+                Selecione um campeonato.
+            </p>
+        `;
+
+        document.getElementById(
+            "previa_dashboard"
+        ).innerHTML = `
+            <p class="mensagem-tabela-painel">
+                Selecione um campeonato para visualizar a prévia.
+            </p>
+        `;
+
+        return;
+
+    }
+
+    status.textContent = campeonato.publicado
+        ? "Publicado"
+        : "Não publicado";
+
+    exibirChecklistPublicacao(idCampeonato);
+
+    exibirPreviaDashboard(idCampeonato);
+
+    // Campeonatos publicados não precisam ser publicados novamente
+    if (campeonato.publicado === true) {
+
+        botaoPublicar.hidden = true;
+
+        linkRanking.hidden = false;
+
+        exibirMensagemPainel(
+            "mensagem_publicacao",
+            "Este campeonato já está publicado. As alterações realizadas nos registros serão consideradas na classificação.",
+            "informacao"
+        );
+
+        return;
+
+    }
+
+    if (campeonatoAptoPublicacao(idCampeonato)) {
+
+        confirmacao.disabled = false;
+
+        exibirMensagemPainel(
+            "mensagem_publicacao",
+            "Todos os requisitos foram atendidos. Confira a prévia e confirme a publicação.",
+            "sucesso"
+        );
+
+    } else {
+
+        exibirMensagemPainel(
+            "mensagem_publicacao",
+            "Resolva as pendências antes de publicar o campeonato.",
+            "aviso"
+        );
+
+    }
+
+}
+
+
+// Exibe a prévia completa da Dashboard
+function exibirPreviaDashboard(idCampeonato) {
+
+    var container = document.getElementById(
+        "previa_dashboard"
+    );
+
+    dadosPreviaDashboard = obterDadosDashboard(
+        idCampeonato
+    );
+
+    if (
+        dadosPreviaDashboard === null ||
+        dadosPreviaDashboard.classificacao.length === 0
+    ) {
+
+        container.innerHTML = `
+            <p class="mensagem-tabela-painel">
+                Não existem resultados suficientes para gerar a prévia.
+            </p>
+        `;
+
+        return;
+
+    }
+
+    var dados = dadosPreviaDashboard;
+
+    var tituloPrevia = campeonatoAptoPublicacao(idCampeonato)
+        ? "PRÉVIA DA CLASSIFICAÇÃO FINAL"
+        : "PRÉVIA PROVISÓRIA DA CLASSIFICAÇÃO";
+
+    var linhasClassificacao = "";
+
+    for (var i = 0; i < dados.classificacao.length; i++) {
+
+        var equipe = dados.classificacao[i];
+
+        var classePosicao = "";
+
+        if (equipe.posicao === 1) {
+
+            classePosicao = "primeiro-lugar";
+
+        } else if (equipe.posicao === 2) {
+
+            classePosicao = "segundo-lugar";
+
+        } else if (equipe.posicao === 3) {
+
+            classePosicao = "terceiro-lugar";
+
+        }
+
+        var nicknames = [];
+
+        for (var j = 0; j < equipe.jogadores.length; j++) {
+
+            nicknames.push(
+                escaparHTML(equipe.jogadores[j].nickname)
+            );
+
+        }
+
+        linhasClassificacao += `
+            <tr class="${classePosicao}">
+
+                <td>${equipe.posicao}º</td>
+
+                <td>${nicknames.join(" / ")}</td>
+
+                <td>${equipe.wwcd}</td>
+
+                <td>${equipe.pa}</td>
+
+                <td>${equipe.pp}</td>
+
+                <td>${equipe.pt}</td>
+
+            </tr>
+        `;
+
+    }
+
+    container.innerHTML = `
+        <h2 class="titulo-previa-dashboard">
+            ${tituloPrevia}
+        </h2>
+
+        <p class="descricao-card-painel">
+            ${escaparHTML(dados.campeonato.nome)}
+            |
+            ${formatarModalidade(dados.campeonato.modalidade)}
+        </p>
+
+        <div class="indicadores-previa">
+
+            <article class="kpi-previa">
+
+                <i class="fa-solid fa-trophy"></i>
+
+                <h3>CAMPEÃO</h3>
+
+                <div id="conteudo_campeao_previa"></div>
+
+            </article>
+
+            <article class="kpi-previa">
+
+                <i class="fa-solid fa-crosshairs"></i>
+
+                <h3>MVP</h3>
+
+                <div id="conteudo_mvp_previa"></div>
+
+            </article>
+
+            <article class="kpi-previa">
+
+                <i class="fa-solid fa-users"></i>
+
+                <h3>PARTICIPANTES</h3>
+
+                <span class="valor-kpi-previa">
+                    ${dados.participantes}
+                </span>
+
+                <p>Jogadores participantes</p>
+
+            </article>
+
+        </div>
+
+        <h3 class="titulo-classificacao-previa">
+            CLASSIFICAÇÃO GERAL
+        </h3>
+
+        <div class="container-tabela-painel">
+
+            <table class="tabela-painel tabela-previa-dashboard">
+
+                <thead>
+
+                    <tr>
+
+                        <th>POS</th>
+
+                        <th>JOGADORES</th>
+
+                        <th>WWCD</th>
+
+                        <th>PA</th>
+
+                        <th>PP</th>
+
+                        <th>PT</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    ${linhasClassificacao}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    `;
+
+    indiceCampeaoPrevia = 0;
+
+    indiceMVPPrevia = 0;
+
+    exibirCampeaoPrevia();
+
+    exibirMVPPrevia();
+
+}
+
+
+// Exibe o campeão selecionado no carrossel
+function exibirCampeaoPrevia() {
+
+    var container = document.getElementById(
+        "conteudo_campeao_previa"
+    );
+
+    if (
+        container === null ||
+        dadosPreviaDashboard === null
+    ) {
+
+        return;
+
+    }
+
+    var campeoes = dadosPreviaDashboard.campeoes;
+
+    if (campeoes.length === 0) {
+
+        container.innerHTML = "<p>Sem campeão definido.</p>";
+
+        return;
+
+    }
+
+    var campeao = campeoes[indiceCampeaoPrevia];
+
+    var integrantes = `
+        <div class="integrantes-previa">
+    `;
+
+    for (var i = 0; i < campeao.jogadores.length; i++) {
+
+        var jogador = campeao.jogadores[i];
+
+        integrantes += `
+            <div class="jogador-previa">
+
+                <img
+                    src="${escaparHTML(obterFotoJogador(jogador.foto))}"
+                    alt="Foto de ${escaparHTML(jogador.nickname)}">
+
+                <span>
+                    ${escaparHTML(jogador.nickname)}
+                </span>
+
+            </div>
+        `;
+
+    }
+
+    integrantes += `</div>`;
+
+    var carrossel = "";
+
+    if (campeoes.length > 1) {
+
+        carrossel = `
+            <div class="carrossel-previa">
+
+                <button
+                    type="button"
+                    aria-label="Campeão anterior"
+                    onclick="alterarCampeaoPrevia(-1)">
+
+                    <i class="fa-solid fa-chevron-left"></i>
+
+                </button>
+
+                <span>
+                    ${indiceCampeaoPrevia + 1}/${campeoes.length}
+                </span>
+
+                <button
+                    type="button"
+                    aria-label="Próximo campeão"
+                    onclick="alterarCampeaoPrevia(1)">
+
+                    <i class="fa-solid fa-chevron-right"></i>
+
+                </button>
+
+            </div>
+        `;
+
+    }
+
+    container.innerHTML = `
+        ${integrantes}
+
+        <span class="valor-kpi-previa">
+            ${campeao.pt}
+        </span>
+
+        <p>Pontos totais</p>
+
+        ${carrossel}
+    `;
+
+}
+
+
+// Altera o campeão exibido
+function alterarCampeaoPrevia(direcao) {
+
+    if (
+        dadosPreviaDashboard === null ||
+        dadosPreviaDashboard.campeoes.length === 0
+    ) {
+
+        return;
+
+    }
+
+    var total = dadosPreviaDashboard.campeoes.length;
+
+    indiceCampeaoPrevia =
+        (indiceCampeaoPrevia + direcao + total) % total;
+
+    exibirCampeaoPrevia();
+
+}
+
+
+// Exibe o MVP selecionado no carrossel
+function exibirMVPPrevia() {
+
+    var container = document.getElementById(
+        "conteudo_mvp_previa"
+    );
+
+    if (
+        container === null ||
+        dadosPreviaDashboard === null
+    ) {
+
+        return;
+
+    }
+
+    var mvps = dadosPreviaDashboard.mvps;
+
+    if (mvps.length === 0) {
+
+        container.innerHTML = "<p>Sem MVP definido.</p>";
+
+        return;
+
+    }
+
+    var mvp = mvps[indiceMVPPrevia];
+
+    var carrossel = "";
+
+    if (mvps.length > 1) {
+
+        carrossel = `
+            <div class="carrossel-previa">
+
+                <button
+                    type="button"
+                    aria-label="MVP anterior"
+                    onclick="alterarMVPPrevia(-1)">
+
+                    <i class="fa-solid fa-chevron-left"></i>
+
+                </button>
+
+                <span>
+                    ${indiceMVPPrevia + 1}/${mvps.length}
+                </span>
+
+                <button
+                    type="button"
+                    aria-label="Próximo MVP"
+                    onclick="alterarMVPPrevia(1)">
+
+                    <i class="fa-solid fa-chevron-right"></i>
+
+                </button>
+
+            </div>
+        `;
+
+    }
+
+    container.innerHTML = `
+        <img
+            class="foto-mvp-previa"
+            src="${escaparHTML(obterFotoJogador(mvp.foto))}"
+            alt="Foto de ${escaparHTML(mvp.nickname)}">
+
+        <p>
+            ${escaparHTML(mvp.nickname)}
+        </p>
+
+        <span class="valor-kpi-previa">
+            ${mvp.abates_reais}
+        </span>
+
+        <p>Abates</p>
+
+        ${carrossel}
+    `;
+
+}
+
+
+// Altera o MVP exibido
+function alterarMVPPrevia(direcao) {
+
+    if (
+        dadosPreviaDashboard === null ||
+        dadosPreviaDashboard.mvps.length === 0
+    ) {
+
+        return;
+
+    }
+
+    var total = dadosPreviaDashboard.mvps.length;
+
+    indiceMVPPrevia =
+        (indiceMVPPrevia + direcao + total) % total;
+
+    exibirMVPPrevia();
+
+}
+
+
+// Controla a habilitação do botão de publicação
+function verificarConfirmacaoPublicacao() {
+
+    var idCampeonato = Number(
+        document.getElementById(
+            "campeonato_publicacao_select"
+        ).value
+    );
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    var confirmacao = document.getElementById(
+        "confirmacao_publicacao_input"
+    );
+
+    var botaoPublicar = document.getElementById(
+        "btn_publicar_campeonato"
+    );
+
+    botaoPublicar.disabled =
+        campeonato === null ||
+        campeonato.publicado === true ||
+        !confirmacao.checked ||
+        !campeonatoAptoPublicacao(idCampeonato);
+
+}
+
+
+// Publica o campeonato
+function publicarCampeonato() {
+
+    var idCampeonato = Number(
+        document.getElementById(
+            "campeonato_publicacao_select"
+        ).value
+    );
+
+    var campeonato = obterCampeonato(idCampeonato);
+
+    if (campeonato === null) {
+
+        exibirMensagemPainel(
+            "mensagem_publicacao",
+            "Selecione um campeonato.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    if (campeonato.publicado === true) {
+
+        return;
+
+    }
+
+    // Valida novamente todas as condições
+    if (!campeonatoAptoPublicacao(idCampeonato)) {
+
+        carregarPublicacao();
+
+        exibirMensagemPainel(
+            "mensagem_publicacao",
+            "Existem pendências que impedem a publicação.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    var confirmacao = document.getElementById(
+        "confirmacao_publicacao_input"
+    );
+
+    if (!confirmacao.checked) {
+
+        exibirMensagemPainel(
+            "mensagem_publicacao",
+            "Confirme a conferência dos resultados.",
+            "erro"
+        );
+
+        return;
+
+    }
+
+    var publicar = confirm(
+        "Deseja publicar o campeonato " +
+        campeonato.nome +
+        "?"
+    );
+
+    if (publicar === false) {
+
+        return;
+
+    }
+
+    // Atualiza o status do campeonato
+    campeonato.publicado = true;
+
+    atualizarVisaoGeral();
+
+    listarCampeonatos();
+
+    carregarPublicacao();
+
+    exibirMensagemPainel(
+        "mensagem_publicacao",
+        "Campeonato publicado com sucesso no ambiente simulado!",
+        "sucesso"
+    );
+
+}
+
 
 
 
