@@ -20,37 +20,6 @@ var indiceCampeao = 0;
 var indiceMvp = 0;
 
 // ==========================================
-// DADOS TEMPORÁRIOS PARA TESTES
-// ==========================================
-
-campeonatos = [
-    {
-        id_campeonato: 2,
-        nome: "Cuscuz Championship #2",
-        modalidade: "duo",
-        data_inicio: "2026-11-21",
-        data_fim: "2026-11-22",
-        publicado: true
-    },
-    {
-        id_campeonato: 1,
-        nome: "Cuscuz Championship #1",
-        modalidade: "squad",
-        data_inicio: "2026-11-14",
-        data_fim: "2026-11-15",
-        publicado: true
-    },
-    {
-        id_campeonato: 3,
-        nome: "Cuscuz Championship #3",
-        modalidade: "solo",
-        data_inicio: "2026-11-25",
-        data_fim: "2026-11-26",
-        publicado: false
-    }
-];
-
-// ==========================================
 // FILTRO DE CAMPEONATOS
 // ==========================================
 
@@ -67,201 +36,6 @@ function alterarCampeonato() {
 
     carregarDashboard();
 }
-
-var campeoesTeste = [
-    {
-        id_campeonato: 2,
-        pt: 185,
-        integrantes: [
-            {
-                nickname: "cZ EURO",
-                foto: "../assets/imgs/jogadores/euro.png"
-            },
-            {
-                nickname: "cZ JHAYCE",
-                foto: "../assets/imgs/jogadores/jhayce.png"
-            }
-        ]
-    },
-
-    {
-        id_campeonato: 2,
-        pt: 185,
-        integrantes: [
-            {
-                nickname: "cZ MIH",
-                foto: "../assets/imgs/jogadores/mih.png"
-            },
-            {
-                nickname: "cZ CAUAZERA",
-                foto: "../assets/imgs/jogadores/cauazera.png"
-            }
-        ]
-    },
-
-    {
-        id_campeonato: 1,
-        pt: 320,
-        integrantes: [
-            {
-                nickname: "cZ EURO",
-                foto: "../assets/imgs/jogadores/euro.png"
-            },
-            {
-                nickname: "cZ JHAYCE",
-                foto: "../assets/imgs/jogadores/jhayce.png"
-            },
-            {
-                nickname: "cZ MIH",
-                foto: "../assets/imgs/jogadores/mih.png"
-            },
-            {
-                nickname: "cZ CAUAZERA",
-                foto: "../assets/imgs/jogadores/cauazera.png"
-            }
-        ]
-    }
-];
-
-var mvpsTeste = [
-    {
-        id_campeonato: 2,
-        nickname: "cZ JHAYCE",
-        foto: "../assets/imgs/jogadores/jhayce.png",
-        kills: 28
-    },
-    {
-        id_campeonato: 1,
-        nickname: "cZ EURO",
-        foto: "../assets/imgs/jogadores/euro.png",
-        kills: 42
-    },
-    {
-        id_campeonato: 2,
-        nickname: "cZ MIH",
-        foto: "../assets/imgs/jogadores/mih.png",
-        kills: 28
-    }
-];
-
-var participantesTeste = [
-    {
-        id_campeonato: 2,
-        total: 32
-    },
-    {
-        id_campeonato: 1,
-        total: 64
-    }
-];
-
-// ==========================================
-// DADOS TEMPORÁRIOS - CLASSIFICAÇÃO GERAL
-// ==========================================
-
-var classificacaoTeste = [
-    {
-        id_campeonato: 2,
-        posicao: 1,
-        integrantes: ["cZ EURO", "cZ JHAYCE"],
-        wwcd: 2,
-        pa: 105,
-        pp: 80,
-        pt: 185
-    },
-    {
-        id_campeonato: 2,
-        posicao: 1,
-        integrantes: ["cZ MIH", "cZ CAUAZERA"],
-        wwcd: 2,
-        pa: 105,
-        pp: 80,
-        pt: 185
-    },
-    {
-        id_campeonato: 2,
-        posicao: 2,
-        integrantes: ["cZ SODARIO", "cZ SOLZINHA"],
-        wwcd: 1,
-        pa: 90,
-        pp: 65,
-        pt: 155
-    },
-    {
-        id_campeonato: 2,
-        posicao: 3,
-        integrantes: ["cZ PLAYER05", "cZ PLAYER06"],
-        wwcd: 0,
-        pa: 75,
-        pp: 50,
-        pt: 125
-    },
-    {
-        id_campeonato: 2,
-        posicao: 4,
-        integrantes: ["cZ PLAYER07", "cZ PLAYER08"],
-        wwcd: 0,
-        pa: 60,
-        pp: 40,
-        pt: 100
-    },
-    {
-        id_campeonato: 1,
-        posicao: 1,
-        integrantes: [
-            "cZ EURO",
-            "cZ MIH",
-            "cZ JHAYCE",
-            "cZ CAUAZERA"
-        ],
-        wwcd: 3,
-        pa: 200,
-        pp: 120,
-        pt: 320
-    },
-    {
-        id_campeonato: 1,
-        posicao: 2,
-        integrantes: [
-            "cZ SODARIO",
-            "cZ SOLZINHA",
-            "cZ PLAYER05",
-            "cZ PLAYER06"
-        ],
-        wwcd: 2,
-        pa: 180,
-        pp: 100,
-        pt: 280
-    },
-    {
-        id_campeonato: 1,
-        posicao: 3,
-        integrantes: [
-            "cZ PLAYER07",
-            "cZ PLAYER08",
-            "cZ PLAYER09",
-            "cZ PLAYER10"
-        ],
-        wwcd: 1,
-        pa: 150,
-        pp: 90,
-        pt: 240
-    },
-    {
-        id_campeonato: 1,
-        posicao: 4,
-        integrantes: [
-            "cZ PLAYER11",
-            "cZ PLAYER12",
-            "cZ PLAYER13",
-            "cZ PLAYER14"
-        ],
-        wwcd: 0,
-        pa: 120,
-        pp: 70,
-        pt: 190
-    }
-];
 
 // ==========================================
 // KPI CAMPEÃO
@@ -397,7 +171,7 @@ function exibirMvp() {
     fotoMvp.appendChild(imagem);
 
     nicknameMvp.textContent = mvp.nickname;
-    killsMvp.textContent = mvp.kills;
+    killsMvp.textContent = mvp.abates_reais;
 }
 
 // ==========================================
@@ -513,7 +287,15 @@ function exibirClassificacao() {
         // COLUNA INTEGRANTES
 
         var colunaIntegrantes = document.createElement("td");
-        colunaIntegrantes.textContent = equipe.integrantes.join(" · ");
+        var nicknames = [];
+
+        for (var j = 0; j < equipe.integrantes.length; j++) {
+
+            nicknames.push(equipe.integrantes[j].nickname);
+
+        }
+
+        colunaIntegrantes.textContent = nicknames.join(" · ");
 
         // COLUNA WWCD
 
@@ -550,31 +332,12 @@ function exibirClassificacao() {
     }
 }
 
+
 // ==========================================
 // CARREGAMENTO DA DASHBOARD
 // ==========================================
 
-function carregarDashboard() {
-
-    campeoes = campeoesTeste.filter(
-        campeao => campeao.id_campeonato == campeonatoSelecionado
-    );
-
-    mvps = mvpsTeste.filter(
-        mvp => mvp.id_campeonato == campeonatoSelecionado
-    );
-
-    classificacao = classificacaoTeste.filter(equipe => equipe.id_campeonato == campeonatoSelecionado);
-
-    var participantes = participantesTeste.find(
-        participante => participante.id_campeonato == campeonatoSelecionado
-    );
-
-    if (participantes != undefined) {
-        totalParticipantes = participantes.total;
-    } else {
-        totalParticipantes = 0;
-    }
+function atualizarDashboard() {
 
     exibirCampeao();
     exibirMvp();
@@ -585,50 +348,165 @@ function carregarDashboard() {
     atualizarCarrosselMvp();
 }
 
-function listarCampeonatos() {
+function limparDashboard() {
 
-    var selectCampeonato = document.getElementById("select_campeonato");
+    campeoes = [];
+    mvps = [];
+    classificacao = [];
+    totalParticipantes = 0;
 
-    var campeonatosPublicados = campeonatos.filter(
-        campeonato => campeonato.publicado == true
-    );
+    indiceCampeao = 0;
+    indiceMvp = 0;
 
-    campeonatosPublicados.sort(
-        (a, b) => new Date(b.data_fim) - new Date(a.data_fim)
-    );
+    atualizarDashboard();
+}
 
-    selectCampeonato.innerHTML = "";
+function carregarDashboard() {
 
-    if (campeonatosPublicados.length == 0) {
-        selectCampeonato.innerHTML =
-            '<option value="">Nenhum campeonato disponível</option>';
+    limparDashboard();
 
-        campeonatoSelecionado = null;
+    if (!campeonatoSelecionado) {
         return;
     }
 
-    for (var i = 0; i < campeonatosPublicados.length; i++) {
+    var idSolicitado = campeonatoSelecionado;
 
-        var campeonato = campeonatosPublicados[i];
+    fetch("/dashboard/ranking/" + idSolicitado, {
+        method: "GET"
+    })
+        .then(function (resposta) {
 
-        var opcao = document.createElement("option");
+            if (!resposta.ok) {
+                throw new Error("Erro ao consultar ranking.");
+            }
 
-        opcao.value = campeonato.id_campeonato;
-        opcao.textContent = campeonato.nome;
+            return resposta.json();
 
-        selectCampeonato.appendChild(opcao);
-    }
+        })
+        .then(function (dados) {
 
-    campeonatoSelecionado = campeonatosPublicados[0].id_campeonato;
+            if (idSolicitado != campeonatoSelecionado) {
+                return;
+            }
 
-    selectCampeonato.value = campeonatoSelecionado;
+            campeoes = dados.campeoes;
+            mvps = dados.mvps;
+            classificacao = dados.classificacao;
+            totalParticipantes = dados.participantes;
 
-    console.log("Campeonato selecionado:", campeonatoSelecionado);
+            indiceCampeao = 0;
+            indiceMvp = 0;
+
+            atualizarDashboard();
+
+        })
+        .catch(function (erro) {
+
+            console.log(erro);
+
+            if (idSolicitado != campeonatoSelecionado) {
+                return;
+            }
+
+            limparDashboard();
+
+            document.getElementById(
+                "tbody_classificacao"
+            ).innerHTML = `
+                <tr>
+                    <td colspan="6" class="mensagem-ranking">
+                        Não foi possível carregar os resultados.
+                    </td>
+                </tr>
+            `;
+
+        });
+}
+
+// ==========================================
+// LISTAGEM DE CAMPEONATOS PUBLICADOS
+// ==========================================
+
+function listarCampeonatos() {
+
+    var selectCampeonato = document.getElementById(
+        "select_campeonato"
+    );
+
+    selectCampeonato.innerHTML =
+        '<option value="">Carregando campeonatos...</option>';
+
+    selectCampeonato.disabled = true;
+
+    fetch("/dashboard/campeonatos", {
+        method: "GET"
+    })
+        .then(function (resposta) {
+
+            if (!resposta.ok) {
+                throw new Error("Erro ao listar campeonatos.");
+            }
+
+            return resposta.json();
+
+        })
+        .then(function (dados) {
+
+            campeonatos = dados;
+
+            selectCampeonato.innerHTML = "";
+
+            if (campeonatos.length == 0) {
+
+                selectCampeonato.innerHTML =
+                    '<option value="">Nenhum campeonato disponível</option>';
+
+                campeonatoSelecionado = null;
+
+                limparDashboard();
+
+                return;
+            }
+
+            for (var i = 0; i < campeonatos.length; i++) {
+
+                var campeonato = campeonatos[i];
+
+                var opcao = document.createElement("option");
+
+                opcao.value = campeonato.id_campeonato;
+                opcao.textContent = campeonato.nome;
+
+                selectCampeonato.appendChild(opcao);
+            }
+
+            campeonatoSelecionado = Number(
+                campeonatos[0].id_campeonato
+            );
+
+            selectCampeonato.value = campeonatoSelecionado;
+            selectCampeonato.disabled = false;
+
+            carregarDashboard();
+
+        })
+        .catch(function (erro) {
+
+            console.log(erro);
+
+            campeonatoSelecionado = null;
+
+            selectCampeonato.innerHTML =
+                '<option value="">Erro ao carregar campeonatos</option>';
+
+            limparDashboard();
+
+        });
 }
 
 // ==========================================
 // INICIALIZAÇÃO DA DASHBOARD
 // ==========================================
 
+limparDashboard();
 listarCampeonatos();
-carregarDashboard();
