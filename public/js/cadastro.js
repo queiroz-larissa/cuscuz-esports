@@ -66,6 +66,78 @@ function cadastrar() {
     }
 
     // Validação concluída
-    exibirMensagem("Dados validados com sucesso! Cadastro ainda não integrado ao banco de dados.", "sucesso");
+    // Recupera o token do administrador autenticado
+    var token = sessionStorage.TOKEN_USUARIO;
+
+    if (!token) {
+        redirecionarLogin();
+        return;
+    }
+
+    // Desabilita o botão durante o cadastro
+    var botaoCadastro = document.querySelector(".botao-cadastro");
+
+    botaoCadastro.disabled = true;
+
+    // Envia os dados para a API
+    fetch("/usuarios/cadastrar", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+
+        body: JSON.stringify({
+            nomeServer: nomeVar,
+            emailServer: emailVar,
+            senhaServer: senhaVar
+        })
+
+    }).then(function (resposta) {
+
+        if (resposta.status == 401) {
+            limparSessao();
+            return;
+        }
+
+        return resposta.json().then(function (json) {
+
+            if (resposta.ok) {
+
+                exibirMensagem(
+                    "Administrador cadastrado com sucesso!",
+                    "sucesso"
+                );
+
+                // Limpa os campos do formulário
+                document.getElementById("nome_input").value = "";
+                document.getElementById("email_input").value = "";
+                document.getElementById("senha_input").value = "";
+                document.getElementById("confirmacao_senha_input").value = "";
+
+            } else {
+
+                exibirMensagem(json.mensagem, "erro");
+
+            }
+
+        });
+
+    }).catch(function (erro) {
+
+        console.error(erro);
+
+        exibirMensagem(
+            "Não foi possível realizar o cadastro.",
+            "erro"
+        );
+
+    }).finally(function () {
+
+        botaoCadastro.disabled = false;
+
+    });
 
 }

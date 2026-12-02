@@ -115,12 +115,10 @@
 
 
                 <!-- CARREGAMENTO -->
-
-                <div id="div_aguardar" class="loading-div">
-                    <img src="./assets/circle-loading.gif" id="loading-gif" alt="Carregando">
+                <div id="div_aguardar" class="loading-div" role="status">
+                    <div class="spinner-login"></div>
+                    <span>Autenticando...</span>
                 </div>
-
-                <div id="div_erros_login"></div>
 
 
                 <!-- INFORMAÇÕES COMPLEMENTARES -->
@@ -224,11 +222,12 @@
 
                         sessionStorage.EMAIL_USUARIO = json.email;
                         sessionStorage.NOME_USUARIO = json.nome;
-                        sessionStorage.ID_USUARIO = json.id_usuario;
+                        sessionStorage.ID_USUARIO = json.id;
+                        sessionStorage.TOKEN_USUARIO = json.token;;
 
                         setTimeout(function () {
 
-                            window.location = "./painel.html";
+                            window.location = "./dashboard/painel.html";
 
                         }, 1000);
 

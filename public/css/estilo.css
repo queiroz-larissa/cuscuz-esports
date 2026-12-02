@@ -4181,3 +4181,35 @@ input {
     gap: 10px;
     white-space: nowrap;
 }
+
+/* CARREGAMENTO DO LOGIN */
+
+.pagina-login .loading-div {
+    display: none;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    color: #FF7B01;
+    font-size: 13px;
+}
+
+.spinner-login {
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(255, 123, 1, 0.20);
+    border-top-color: #FF7B01;
+    border-radius: 50%;
+    animation: girar-loading 0.8s linear infinite;
+}
+
+@keyframes girar-loading {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
