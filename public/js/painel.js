@@ -1,5 +1,5 @@
 /* ==================================================
-   00. DADOS SIMULADOS
+   00. DADOS CARREGADOS DO BANCO DE DADOS
    ================================================== */
 
 var jogadores = [];
@@ -17,24 +17,6 @@ var partidas = [];
 var resultadosSlotPartida = [];
 
 var participacoesJogadores = [];
-
-// Contadores temporários de identificação
-
-var proximoIdJogador = 1;
-
-var proximoIdCampeonato = 1;
-
-var proximoIdSlot = 1;
-
-var proximoIdSlotJogador = 1;
-
-var proximoIdPontuacao = 1;
-
-var proximoIdPartida = 1;
-
-var proximoIdResultado = 1;
-
-var proximoIdParticipacao = 1;
 
 /* ==================================================
    01. NAVEGAÇÃO ADMINISTRATIVA
@@ -583,95 +565,31 @@ function salvarJogador() {
 
     }
 
-    var mensagemSucesso = "";
+    var dados = {
 
-    // Verifica se é um novo cadastro
-    if (idJogador === 0) {
+        nome: nome === "" ? null : nome,
+        nickname: nickname,
+        pubg_id: pubgId === "" ? null : pubgId,
+        foto: fotoJogadorPreview
 
-        var novoJogador = {
+    };
 
-            id_jogador: proximoIdJogador,
+    var rota = "/jogadores";
+    var metodo = "POST";
 
-            nome: nome === "" ? null : nome,
+    if (idJogador !== 0) {
 
-            nickname: nickname,
-
-            pubg_id: pubgId === "" ? null : pubgId,
-
-            foto: fotoJogadorPreview
-
-        };
-
-        jogadores.push(novoJogador);
-
-        proximoIdJogador++;
-
-        mensagemSucesso = "Jogador cadastrado com sucesso!";
-
-    } else {
-
-        // Localiza o jogador que será atualizado
-        var indiceJogador = -1;
-
-        for (var i = 0; i < jogadores.length; i++) {
-
-            if (jogadores[i].id_jogador === idJogador) {
-
-                indiceJogador = i;
-
-                break;
-
-            }
-
-        }
-
-        if (indiceJogador === -1) {
-
-            exibirMensagemPainel(
-                "mensagem_jogador",
-                "Jogador não encontrado.",
-                "erro"
-            );
-
-            return;
-
-        }
-
-        // Atualiza os dados do jogador existente
-        jogadores[indiceJogador].nome =
-            nome === "" ? null : nome;
-
-        jogadores[indiceJogador].nickname =
-            nickname;
-
-        jogadores[indiceJogador].pubg_id =
-            pubgId === "" ? null : pubgId;
-
-        jogadores[indiceJogador].foto =
-            fotoJogadorPreview;
-
-        mensagemSucesso = "Jogador atualizado com sucesso!";
+        rota += "/" + idJogador;
+        metodo = "PUT";
 
     }
 
-    // Limpa o formulário
-    limparFormularioJogador();
-
-    // Atualiza a tabela de jogadores
-    listarJogadores();
-
-    // Atualiza a Visão Geral
-    atualizarVisaoGeral();
-
-    carregarSlotsCampeonato();
-
-    atualizarDependenciasSlots();
-
-    // Exibe a mensagem de sucesso
-    exibirMensagemPainel(
+    executarOperacaoPainel(
+        rota,
+        metodo,
+        dados,
         "mensagem_jogador",
-        mensagemSucesso,
-        "sucesso"
+        limparFormularioJogador
     );
 
 }
@@ -910,6 +828,7 @@ function excluirJogador(idJogador) {
 
     }
 
+
     // Verifica se o jogador existe
     if (indiceJogador === -1) {
 
@@ -957,39 +876,32 @@ function excluirJogador(idJogador) {
 
     }
 
-    // Remove o jogador do vetor
-    jogadores.splice(indiceJogador, 1);
+    executarOperacaoPainel(
 
-    // Verifica se o jogador excluído estava em edição
-    var idEmEdicao = Number(
-        document.getElementById("id_jogador_input").value
-    );
+        "/jogadores/" + idJogador,
 
-    if (idEmEdicao === idJogador) {
+        "DELETE",
 
-        limparFormularioJogador();
+        undefined,
 
-    }
-
-    // Atualiza a tabela de jogadores
-    listarJogadores();
-
-    // Atualiza os indicadores administrativos
-    atualizarVisaoGeral();
-
-    carregarSlotsCampeonato();
-
-    atualizarDependenciasSlots();
-
-    // Exibe a mensagem de sucesso
-    exibirMensagemPainel(
         "mensagem_jogador",
-        "Jogador excluído com sucesso!",
-        "sucesso"
+
+        function () {
+
+            var idEmEdicao = Number(
+                document.getElementById("id_jogador_input").value
+            );
+
+            if (idEmEdicao === idJogador) {
+
+                limparFormularioJogador();
+
+            }
+
+        }
+
     );
-
 }
-
 
 /* ==================================================
    05. GERENCIAMENTO DE CAMPEONATOS
@@ -1090,29 +1002,7 @@ function salvarCampeonato() {
 
     }
 
-    var mensagemSucesso = "";
-
-    // Cadastro de um novo campeonato
-    if (idCampeonato === 0) {
-
-        var novoCampeonato = {
-
-            id_campeonato: proximoIdCampeonato,
-            nome: nome,
-            modalidade: modalidade,
-            data_inicio: dataInicio,
-            data_fim: dataFim === "" ? null : dataFim,
-            publicado: false
-
-        };
-
-        campeonatos.push(novoCampeonato);
-
-        proximoIdCampeonato++;
-
-        mensagemSucesso = "Campeonato cadastrado com sucesso!";
-
-    } else {
+    if (idCampeonato !== 0) {
 
         // Localiza o campeonato em edição
         var indiceCampeonato = -1;
@@ -1235,32 +1125,34 @@ function salvarCampeonato() {
 
         }
 
-        // Atualiza os dados existentes
-        campeonato.nome = nome;
-        campeonato.modalidade = modalidade;
-        campeonato.data_inicio = dataInicio;
-        campeonato.data_fim = dataFim === "" ? null : dataFim;
+    }
 
-        mensagemSucesso = "Campeonato atualizado com sucesso!";
+    var dados = {
+        nome: nome,
+        modalidade: modalidade,
+        data_inicio: dataInicio,
+        data_fim: dataFim === "" ? null : dataFim
+    };
+
+    var rota = "/campeonatos";
+    var metodo = "POST";
+
+    if (idCampeonato !== 0) {
+
+        rota += "/" + idCampeonato;
+        metodo = "PUT";
 
     }
 
-    limparFormularioCampeonato();
-
-    listarCampeonatos();
-
-    atualizarSeletoresCampeonatos();
-
-    atualizarVisaoGeral();
-
-    exibirMensagemPainel(
+    executarOperacaoPainel(
+        rota,
+        metodo,
+        dados,
         "mensagem_campeonato",
-        mensagemSucesso,
-        "sucesso"
+        limparFormularioCampeonato
     );
 
 }
-
 
 // Lista os campeonatos cadastrados
 function listarCampeonatos() {
@@ -1500,40 +1392,24 @@ function excluirCampeonato(idCampeonato) {
         return;
     }
 
-    // Remove a configuração de pontuação do campeonato
-    for (var i = pontuacoesPosicao.length - 1; i >= 0; i--) {
+    executarOperacaoPainel(
+        "/campeonatos/" + idCampeonato,
+        "DELETE",
+        undefined,
+        "mensagem_campeonato",
+        function () {
 
-        if (pontuacoesPosicao[i].id_campeonato === idCampeonato) {
+            var idEmEdicao = Number(
+                document.getElementById("id_campeonato_input").value
+            );
 
-            pontuacoesPosicao.splice(i, 1);
+            if (idEmEdicao === idCampeonato) {
+
+                limparFormularioCampeonato();
+
+            }
 
         }
-
-    }
-
-    // Remove o campeonato
-    campeonatos.splice(indiceCampeonato, 1);
-
-    var idEmEdicao = Number(
-        document.getElementById("id_campeonato_input").value
-    );
-
-    if (idEmEdicao === idCampeonato) {
-
-        limparFormularioCampeonato();
-
-    }
-
-    listarCampeonatos();
-
-    atualizarSeletoresCampeonatos();
-
-    atualizarVisaoGeral();
-
-    exibirMensagemPainel(
-        "mensagem_campeonato",
-        "Campeonato excluído com sucesso!",
-        "sucesso"
     );
 
 }
@@ -1868,74 +1744,40 @@ function salvarPontuacaoPosicao() {
 
     }
 
-    // Cadastra ou atualiza cada posição
+    // Prepara as pontuações para envio à API
+    var pontuacoes = [];
+
     for (var i = 0; i < novosPontos.length; i++) {
 
-        var colocacao = i + 1;
+        pontuacoes.push({
 
-        var indicePontuacao = -1;
+            colocacao: i + 1,
+            pontos: novosPontos[i]
 
-        for (var j = 0; j < pontuacoesPosicao.length; j++) {
-
-            if (
-                pontuacoesPosicao[j].id_campeonato === idCampeonato &&
-                pontuacoesPosicao[j].colocacao === colocacao
-            ) {
-
-                indicePontuacao = j;
-
-                break;
-
-            }
-
-        }
-
-        // Cadastra uma nova configuração
-        if (indicePontuacao === -1) {
-
-            var novaPontuacao = {
-
-                id_pontuacao_posicao: proximoIdPontuacao,
-                id_campeonato: idCampeonato,
-                colocacao: colocacao,
-                pontos: novosPontos[i]
-
-            };
-
-            pontuacoesPosicao.push(novaPontuacao);
-
-            proximoIdPontuacao++;
-
-        } else {
-
-            // Atualiza a configuração existente
-            pontuacoesPosicao[indicePontuacao].pontos =
-                novosPontos[i];
-
-        }
+        });
 
     }
 
-    carregarPontuacaoPosicao();
+    executarOperacaoPainel(
 
-    // Atualiza os resultados quando o módulo estiver disponível
-    if (typeof carregarResultadosPartida === "function") {
+        "/campeonatos/" + idCampeonato + "/pontuacao",
 
-        carregarResultadosPartida();
+        "PUT",
 
-    }
+        {
+            pontuacoes: pontuacoes
+        },
 
-    // Atualiza a prévia quando o módulo estiver disponível
-    if (typeof carregarPublicacao === "function") {
-
-        carregarPublicacao();
-
-    }
-
-    exibirMensagemPainel(
         "mensagem_pontuacao",
-        "Pontuação por posição salva com sucesso!",
-        "sucesso"
+
+        function () {
+
+            carregarPontuacaoPosicao();
+            carregarResultadosPartida();
+            carregarPublicacao();
+
+        }
+
     );
 
 }
@@ -2505,102 +2347,39 @@ function salvarSlot() {
 
     }
 
-    var mensagemSucesso = "";
+    var dados = {
 
-    // Cadastro de um novo slot
-    if (idSlot === 0) {
+        id_campeonato: idCampeonato,
+        numero_slot: numeroSlot,
+        integrantes: integrantesSelecionados
 
-        idSlot = proximoIdSlot;
+    };
 
-        var novoSlot = {
+    var rota = "/slots";
+    var metodo = "POST";
 
-            id_slot_campeonato: idSlot,
-            id_campeonato: idCampeonato,
-            numero_slot: numeroSlot
+    if (idSlot !== 0) {
 
-        };
-
-        slotsCampeonato.push(novoSlot);
-
-        proximoIdSlot++;
-
-        mensagemSucesso = "Slot cadastrado com sucesso!";
-
-    } else {
-
-        slotEncontrado.numero_slot = numeroSlot;
-
-        mensagemSucesso = "Slot atualizado com sucesso!";
+        rota += "/" + idSlot;
+        metodo = "PUT";
 
     }
 
-    // Remove somente os vínculos que deixaram de existir
-    for (var i = slotsJogadores.length - 1; i >= 0; i--) {
+    executarOperacaoPainel(
 
-        var vinculo = slotsJogadores[i];
-
-        if (
-            vinculo.id_slot_campeonato === idSlot &&
-            !integrantesSelecionados.includes(vinculo.id_jogador)
-        ) {
-
-            slotsJogadores.splice(i, 1);
-
-        }
-
-    }
-
-    // Cadastra os novos vínculos e preserva os existentes
-    for (var i = 0; i < integrantesSelecionados.length; i++) {
-
-        var idJogador = integrantesSelecionados[i];
-
-        var vinculoExistente = false;
-
-        for (var j = 0; j < slotsJogadores.length; j++) {
-
-            if (
-                slotsJogadores[j].id_slot_campeonato === idSlot &&
-                slotsJogadores[j].id_jogador === idJogador
-            ) {
-
-                vinculoExistente = true;
-
-                break;
-
-            }
-
-        }
-
-        if (vinculoExistente === false) {
-
-            var novoVinculo = {
-
-                id_slot_jogador: proximoIdSlotJogador,
-                id_slot_campeonato: idSlot,
-                id_campeonato: idCampeonato,
-                id_jogador: idJogador
-
-            };
-
-            slotsJogadores.push(novoVinculo);
-
-            proximoIdSlotJogador++;
-
-        }
-
-    }
-
-    limparFormularioSlot();
-
-    listarSlots();
-
-    atualizarDependenciasSlots();
-
-    exibirMensagemPainel(
+        rota,
+        metodo,
+        dados,
         "mensagem_slot",
-        mensagemSucesso,
-        "sucesso"
+
+        function () {
+
+            limparFormularioSlot();
+            listarSlots();
+            atualizarDependenciasSlots();
+
+        }
+
     );
 
 }
@@ -2896,31 +2675,24 @@ function excluirSlot(idSlot) {
 
     }
 
-    // Remove os vínculos, não os jogadores
-    for (var i = slotsJogadores.length - 1; i >= 0; i--) {
+    executarOperacaoPainel(
 
-        if (
-            slotsJogadores[i].id_slot_campeonato === idSlot
-        ) {
+        "/slots/" + idSlot,
 
-            slotsJogadores.splice(i, 1);
+        "DELETE",
+
+        undefined,
+
+        "mensagem_slot",
+
+        function () {
+
+            limparFormularioSlot();
+            listarSlots();
+            atualizarDependenciasSlots();
 
         }
 
-    }
-
-    slotsCampeonato.splice(indiceSlot, 1);
-
-    limparFormularioSlot();
-
-    listarSlots();
-
-    atualizarDependenciasSlots();
-
-    exibirMensagemPainel(
-        "mensagem_slot",
-        "Slot excluído com sucesso!",
-        "sucesso"
     );
 
 }
@@ -3246,57 +3018,45 @@ function salvarPartida() {
 
     }
 
-    var mensagemSucesso = "";
+    var dados = {
 
-    if (idPartida === 0) {
+        id_campeonato: idCampeonato,
+        numero_partida: numeroPartida,
+        mapa: mapa,
+        data_hora: dataHora,
+        pa_dobrado: paDobrado
 
-        var novaPartida = {
+    };
 
-            id_partida: proximoIdPartida,
-            id_campeonato: idCampeonato,
-            numero_partida: numeroPartida,
-            mapa: mapa,
-            data_hora: dataHora,
-            pa_dobrado: paDobrado
+    var rota = "/partidas";
+    var metodo = "POST";
 
-        };
+    if (idPartida !== 0) {
 
-        partidas.push(novaPartida);
-
-        proximoIdPartida++;
-
-        mensagemSucesso = "Partida cadastrada com sucesso!";
-
-    } else {
-
-        partidaEncontrada.numero_partida = numeroPartida;
-
-        partidaEncontrada.mapa = mapa;
-
-        partidaEncontrada.data_hora = dataHora;
-
-        partidaEncontrada.pa_dobrado = paDobrado;
-
-        mensagemSucesso = "Partida atualizada com sucesso!";
+        rota += "/" + idPartida;
+        metodo = "PUT";
 
     }
 
-    limparFormularioPartida();
+    executarOperacaoPainel(
 
-    listarPartidas();
-
-    atualizarSeletorPartidas();
-
-    atualizarDependenciasPartidas();
-
-    exibirMensagemPainel(
+        rota,
+        metodo,
+        dados,
         "mensagem_partida",
-        mensagemSucesso,
-        "sucesso"
+
+        function () {
+
+            limparFormularioPartida();
+            listarPartidas();
+            atualizarSeletorPartidas();
+            atualizarDependenciasPartidas();
+
+        }
+
     );
 
 }
-
 
 // Lista as partidas do campeonato selecionado
 function listarPartidas() {
@@ -3488,43 +3248,6 @@ function editarPartida(idPartida) {
 }
 
 
-// Remove os resultados e participações de uma partida
-function removerResultadosPartida(idPartida) {
-
-    for (var i = resultadosSlotPartida.length - 1; i >= 0; i--) {
-
-        var resultado = resultadosSlotPartida[i];
-
-        if (resultado.id_partida === idPartida) {
-
-            // Remove primeiro as participações vinculadas
-            for (
-                var j = participacoesJogadores.length - 1;
-                j >= 0;
-                j--
-            ) {
-
-                if (
-                    participacoesJogadores[j].id_resultado ===
-                    resultado.id_resultado
-                ) {
-
-                    participacoesJogadores.splice(j, 1);
-
-                }
-
-            }
-
-            // Depois remove o resultado do slot
-            resultadosSlotPartida.splice(i, 1);
-
-        }
-
-    }
-
-}
-
-
 // Exclui uma partida e seus resultados
 function excluirPartida(idPartida) {
 
@@ -3622,26 +3345,28 @@ function excluirPartida(idPartida) {
 
     }
 
-    removerResultadosPartida(idPartida);
+    executarOperacaoPainel(
 
-    partidas.splice(indicePartida, 1);
+        "/partidas/" + idPartida,
 
-    limparFormularioPartida();
+        "DELETE",
 
-    listarPartidas();
+        undefined,
 
-    atualizarSeletorPartidas();
-
-    atualizarDependenciasPartidas();
-
-    exibirMensagemPainel(
         "mensagem_partida",
-        "Partida excluída com sucesso!",
-        "sucesso"
+
+        function () {
+
+            limparFormularioPartida();
+            listarPartidas();
+            atualizarSeletorPartidas();
+            atualizarDependenciasPartidas();
+
+        }
+
     );
 
 }
-
 
 // Atualiza o seletor de partidas para lançamento de resultados
 function atualizarSeletorPartidas() {
@@ -4551,68 +4276,32 @@ function salvarResultadosPartida() {
         }
 
     }
+    // Envia os resultados e as participações para a API
+    executarOperacaoPainel(
 
-    // Remove os registros anteriores somente após validar tudo
-    removerResultadosPartida(idPartida);
+        "/partidas/" + idPartida + "/resultados",
 
-    // Registra os novos resultados
-    for (var i = 0; i < novosResultados.length; i++) {
+        "PUT",
 
-        var resultado = novosResultados[i];
+        {
+            resultados: novosResultados
+        },
 
-        var idResultado = proximoIdResultado;
+        "mensagem_resultados",
 
-        resultadosSlotPartida.push({
+        function () {
 
-            id_resultado: idResultado,
-            id_partida: idPartida,
-            id_slot_campeonato: resultado.id_slot_campeonato,
-            id_campeonato: idCampeonato,
-            colocacao: resultado.colocacao
+            listarPartidas();
 
-        });
+            carregarResultadosPartida();
 
-        proximoIdResultado++;
-
-        // Registra os jogadores que realmente participaram
-        for (var j = 0; j < resultado.participacoes.length; j++) {
-
-            var participacao = resultado.participacoes[j];
-
-            participacoesJogadores.push({
-
-                id_participacao: proximoIdParticipacao,
-                id_resultado: idResultado,
-                id_slot_campeonato: resultado.id_slot_campeonato,
-                id_slot_jogador: participacao.id_slot_jogador,
-                quantidade_abates: participacao.quantidade_abates
-
-            });
-
-            proximoIdParticipacao++;
+            atualizarDependenciasPartidas();
 
         }
 
-    }
-
-    listarPartidas();
-
-    carregarResultadosPartida();
-
-    atualizarDependenciasPartidas();
-
-    var mensagemSucesso = editando
-        ? "Resultados atualizados com sucesso!"
-        : "Resultados registrados com sucesso!";
-
-    exibirMensagemPainel(
-        "mensagem_resultados",
-        mensagemSucesso,
-        "sucesso"
     );
 
 }
-
 
 /* ==================================================
    10. MOTOR DE CÁLCULO DA DASHBOARD
@@ -5518,10 +5207,10 @@ function verificarResultadosPartida(idPartida) {
             if (
                 vinculo === null ||
                 vinculo.id_slot_campeonato !==
-                    resultado.id_slot_campeonato ||
+                resultado.id_slot_campeonato ||
                 vinculo.id_campeonato !== partida.id_campeonato ||
                 participacao.id_slot_campeonato !==
-                    resultado.id_slot_campeonato ||
+                resultado.id_slot_campeonato ||
                 obterJogador(vinculo.id_jogador) === null ||
                 vinculosUtilizados.includes(
                     participacao.id_slot_jogador
@@ -6378,34 +6067,217 @@ function publicarCampeonato() {
 
     }
 
-    // Atualiza o status do campeonato
-    campeonato.publicado = true;
+        executarOperacaoPainel(
 
-    atualizarVisaoGeral();
+        "/campeonatos/" + idCampeonato + "/publicar",
 
-    listarCampeonatos();
+        "PUT",
 
-    carregarPublicacao();
+        {
+            confirmado: true
+        },
 
-    exibirMensagemPainel(
         "mensagem_publicacao",
-        "Campeonato publicado com sucesso no ambiente simulado!",
-        "sucesso"
+
+        function () {
+
+            carregarPublicacao();
+
+        }
+
     );
 
 }
 
+var operacaoPainelEmAndamento = false;
 
+function executarOperacaoPainel(
+    rota,
+    metodo,
+    dados,
+    idMensagem,
+    funcaoSucesso
+) {
+
+    if (operacaoPainelEmAndamento) {
+        return;
+    }
+
+    operacaoPainelEmAndamento = true;
+
+    var operacaoSalva = false;
+
+    requisicaoPainel(rota, metodo, dados)
+
+        .then(function (resultado) {
+
+            operacaoSalva = true;
+
+            return carregarDadosPainel()
+
+                .then(function () {
+
+                    if (funcaoSucesso) {
+                        funcaoSucesso();
+                    }
+
+                    exibirMensagemPainel(
+                        idMensagem,
+                        resultado.mensagem,
+                        "sucesso"
+                    );
+
+                });
+
+        }).catch(function (erro) {
+
+            var mensagem = erro.message;
+
+            if (operacaoSalva) {
+
+                mensagem = "Operação salva. Atualize a página para recarregar os dados.";
+
+            }
+
+            exibirMensagemPainel(
+                idMensagem,
+                mensagem,
+                "erro"
+            );
+
+        }).finally(function () {
+
+            operacaoPainelEmAndamento = false;
+
+        });
+
+}
+
+
+/* ==================================================
+   12. INTEGRAÇÃO COM A API REST
+   ================================================== */
+
+function requisicaoPainel(rota, metodo, dados) {
+
+    var configuracao = {
+
+        method: metodo,
+
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + sessionStorage.TOKEN_USUARIO
+        }
+
+    };
+
+    if (dados !== undefined) {
+        configuracao.body = JSON.stringify(dados);
+    }
+
+    return fetch("/painel" + rota, configuracao)
+
+        .then(function (resposta) {
+
+            if (resposta.status === 401) {
+
+                limparSessao();
+
+                throw new Error("Sessão inválida ou expirada.");
+
+            }
+
+            return resposta.json().then(function (resultado) {
+
+                if (!resposta.ok) {
+
+                    throw new Error(
+                        resultado.mensagem || "Erro na operação."
+                    );
+
+                }
+
+                return resultado;
+
+            });
+
+        });
+
+}
+
+
+function carregarDadosPainel() {
+
+    return requisicaoPainel("/dados", "GET")
+
+        .then(function (dados) {
+
+            jogadores = dados.jogadores;
+            campeonatos = dados.campeonatos;
+            slotsCampeonato = dados.slotsCampeonato;
+            slotsJogadores = dados.slotsJogadores;
+            pontuacoesPosicao = dados.pontuacoesPosicao;
+            partidas = dados.partidas;
+            resultadosSlotPartida = dados.resultadosSlotPartida;
+            participacoesJogadores = dados.participacoesJogadores;
+
+            // Converte os valores booleanos retornados pelo MySQL
+
+            for (var i = 0; i < campeonatos.length; i++) {
+
+                campeonatos[i].publicado =
+                    Boolean(campeonatos[i].publicado);
+
+            }
+
+            for (var i = 0; i < partidas.length; i++) {
+
+                partidas[i].pa_dobrado =
+                    Boolean(partidas[i].pa_dobrado);
+
+            }
+
+            atualizarVisaoGeral();
+            listarJogadores();
+            listarCampeonatos();
+            atualizarSeletoresCampeonatos();
+
+        });
+
+}
 
 
 /* ==================================================
    INICIALIZAÇÃO DO PAINEL
    ================================================== */
 
-atualizarVisaoGeral();
+function inicializarPainel() {
 
-listarJogadores();
+    if (!sessionStorage.TOKEN_USUARIO) {
 
-listarCampeonatos();
+        limparSessao();
+        return;
 
-atualizarSeletoresCampeonatos();
+    }
+
+    validarSessao()
+
+        .then(function (sessaoValida) {
+
+            if (sessaoValida) {
+
+                return carregarDadosPainel();
+
+            }
+
+        }).catch(function (erro) {
+
+            console.error(erro);
+
+            alert(
+                "Não foi possível carregar os dados do painel."
+            );
+
+        });
+
+}

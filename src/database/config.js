@@ -53,6 +53,54 @@ function executar(instrucao, parametros = []) {
 
 }
 
+// ==========================================
+// EXECUÇÃO DE TRANSAÇÕES
+// ==========================================
+
+function executarTransacao(operacao) {
+
+    if (
+        process.env.AMBIENTE_PROCESSO !== "producao" &&
+        process.env.AMBIENTE_PROCESSO !== "desenvolvimento"
+    ) {
+        return Promise.reject("AMBIENTE NÃO CONFIGURADO EM .env");
+    }
+
+    var conexao = mysql.createConnection(mySqlConfig).promise();
+
+    return conexao.beginTransaction()
+
+        .then(function () {
+
+            return operacao(conexao);
+
+        })
+
+        .then(function (resultado) {
+
+            return conexao.commit().then(function () {
+                return resultado;
+            });
+
+        })
+
+        .catch(function (erro) {
+
+            return conexao.rollback().then(function () {
+                throw erro;
+            });
+
+        })
+
+        .finally(function () {
+
+            return conexao.end();
+
+        });
+
+}
+
 module.exports = {
-    executar
+    executar,
+    executarTransacao
 };
